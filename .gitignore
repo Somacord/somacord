@@ -155,3 +155,12 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# Prisma generated client (created by `prisma generate` on install)
+/src/generated/
+
+# Vercel
+.vercel
+
+# Next.js generated
+next-env.d.ts

@@ -1,0 +1,45 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+
+/*
+ * Somacord design tokens.
+ * Palette: docs/brand-identity.md (proposed, not final). Contrast: `node scripts/check-contrast.mjs`.
+ * Light theme only for now; dark mode is not designed or tested yet.
+ */
+@theme {
+  /* Brand palette */
+  --color-navy: #172b4d; /* Ink Navy: wordmark, headings, nav, body text */
+  --color-blue: #3b82f6; /* Electric Blue: large/decorative only. 3.68:1 on white, too low for small text */
+  --color-coral: #ff6b5a; /* Warm Coral: sparing accent for invitations. Never an action, safety or error colour */
+  --color-cream: #fff7ed; /* Soft Cream: page background */
+  --color-slate: #526174; /* Slate: secondary text, dividers */
+  --color-white: #ffffff; /* Cards */
+
+  /* Derived: accessible blue for small text and button fills (6.7:1 on white). Not in the brand guide. */
+  --color-blue-strong: #1d4ed8;
+
+  /* Semantic tokens. Separate from the brand palette so safety is never carried by brand colour alone. */
+  --color-success: #166534;
+  --color-success-bg: #dcfce7;
+  --color-warning: #92400e;
+  --color-warning-bg: #fef3c7;
+  --color-error: #b91c1c;
+  --color-error-bg: #fee2e2;
+  --color-verification: #0f766e;
+  --color-verification-bg: #ccfbf1;
+
+  /* Surfaces and text, as roles */
+  --color-background: var(--color-cream);
+  --color-surface: var(--color-white);
+  --color-foreground: var(--color-navy);
+  --color-muted: var(--color-slate);
+
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+body {
+  background: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-sans);
+  font-feature-settings: "tnum" 1; /* tabular numerals for times and distances */
+}
