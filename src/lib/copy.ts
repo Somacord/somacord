@@ -39,6 +39,14 @@ export const copy = {
     confirmation: "You're visible nearby.",
   },
 
+  distance: {
+    // docs/safety-requirements.md §2: distances are always coarse, never exact.
+    underHalfMile: "Less than half a mile away",
+    aboutOneMile: "About 1 mile away",
+    aboutMiles: (miles: number) => `About ${miles} miles away`,
+    tenPlusMiles: "10+ miles away",
+  },
+
   activity: {
     // §5C
     primaryAction: "Ask to join",

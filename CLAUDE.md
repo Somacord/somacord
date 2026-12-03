@@ -14,7 +14,8 @@ It is **not** an event planner, a dating app, or a social feed. It is **platonic
 
 1. `docs/ux-blueprint.md` — screens, customer journey, copy system, safety, membership. **Source of truth for the product and UI copy.**
 2. `docs/brand-identity.md` — brand strategy, palette, typography, logo, voice.
-3. `docs/originals/` — the original .docx files, for reference only.
+3. `docs/safety-requirements.md` — **proposed** safety additions that extend `docs/ux-blueprint.md` §8 (they do not replace it). Phased: see the product rules below.
+4. `docs/originals/` — the original .docx files, for reference only.
 
 If the two docs disagree, **the UX blueprint wins for in-product wording and screens**; the brand guide wins for palette, typography, logo, and brand voice. Known case: the brand guide calls a screen "Post a Pass"; in the interface use "Share what you're doing". If something is still ambiguous, ask rather than guess.
 
@@ -39,6 +40,7 @@ Navigation (4 items, to be validated in testing): **Nearby · Share · Messages 
 - **Be honest about safety.** Never claim "100% safe" or imply a verification badge guarantees a safe person or meetup.
 - **GPS arrival check-in must be transparent.** Explicit permission, stated purpose, timing, retention, and user controls. Never describe location checks as silent or invisible, and never assume consent.
 - **No manipulative urgency, FOMO, or exclusivity.** Notifications are specific and user-controlled.
+- **Safety requirements are phased. Build only what is marked Slice 1 until I say otherwise.** (`docs/safety-requirements.md`; where it conflicts with the blueprint, ask.)
 - **Do not invent features** beyond what the two docs describe. Anything under "Decisions to lock" in `docs/ux-blueprint.md` §11 is undecided: ask before choosing.
 
 ## Membership (later, not in the private-group phase)

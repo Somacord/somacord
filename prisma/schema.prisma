@@ -30,6 +30,11 @@ model User {
   accounts Account[]
   sessions Session[]
 
+  blocksMade      Block[]  @relation("Blocker")
+  blocksReceived  Block[]  @relation("Blocked")
+  reportsMade     Report[] @relation("Reporter")
+  reportsReceived Report[] @relation("Reported")
+
   @@map("users")
 }
 
@@ -73,4 +78,52 @@ model VerificationToken {
 
   @@unique([identifier, token])
   @@map("verification_tokens")
+}
+
+// Safety (docs/safety-requirements.md §4, data model only; no screens or enforcement yet).
+// A block ends visibility between the two people and closes any open chat: queries built
+// in later slices must honour it in BOTH directions.
+model Block {
+  id        String   @id @default(cuid())
+  blockerId String   @map("blocker_id")
+  blockedId String   @map("blocked_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  blocker User @relation("Blocker", fields: [blockerId], references: [id], onDelete: Cascade)
+  blocked User @relation("Blocked", fields: [blockedId], references: [id], onDelete: Cascade)
+
+  @@unique([blockerId, blockedId])
+  @@index([blockedId])
+  @@map("blocks")
+}
+
+// Reports are visible only to the owner/admins. The app must never expose them to users.
+// Restrict (not cascade): deleting an account must not silently erase a safety report.
+model Report {
+  id         String    @id @default(cuid())
+  reporterId String    @map("reporter_id")
+  reportedId String    @map("reported_id")
+  reason     String
+  details    String?
+  status     String    @default("open") // open | reviewing | closed (CHECK in migration)
+  createdAt  DateTime  @default(now()) @map("created_at")
+  reviewedAt DateTime? @map("reviewed_at")
+
+  reporter User @relation("Reporter", fields: [reporterId], references: [id], onDelete: Restrict)
+  reported User @relation("Reported", fields: [reportedId], references: [id], onDelete: Restrict)
+
+  @@index([reportedId])
+  @@index([status, createdAt])
+  @@map("reports")
+}
+
+// Local suppression list (docs/safety-requirements.md §1). Keyed by the Overture place id,
+// with NO foreign key to venues, so a venue reload can never delete or undo a suppression.
+// The venue loader and picker must exclude every id in this table.
+model VenueFlag {
+  venueId   String   @id @map("venue_id")
+  reason    String?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("venue_flags")
 }
