@@ -76,7 +76,7 @@ Free: browse and join 1–2 hangouts per week. Passholder: unlimited sharing, ne
 - Next.js (App Router, TypeScript) on Vercel, Tailwind CSS.
 - Supabase Postgres via Prisma. Pooled `DATABASE_URL` for runtime, direct `DIRECT_URL` for migrations. Enable **PostGIS** for venue distance queries.
 - Overture Maps Places loaded into our own `venues` table (it is open Parquet data, not a live API). Load a launch-area subset with a script in `scripts/`. Record Overture release and attribution requirements.
-- Auth.js with email magic link. Private-group phase: **invite allowlist** (emails or shared invite code) checked at sign-in; site is `noindex`.
+- Auth.js with **Google sign-in only** (no email/password, no magic link). Private-group phase: **invite allowlist** (`allowed_emails` table) checked at sign-in against the Google-verified email; site is `noindex`.
 - Map display library is undecided (Overture provides data, not tiles). Ask before choosing.
 - Not yet: payments, identity verification vendor, push notifications.
 - Next.js here may have breaking changes versus your training data. Read the relevant guide in `node_modules/next/dist/docs/` before writing code.

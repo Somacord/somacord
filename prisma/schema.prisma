@@ -17,7 +17,7 @@ model AllowedEmail {
   @@map("allowed_emails")
 }
 
-// Auth.js (database sessions, email magic link).
+// Auth.js (database sessions, Google sign-in). verification_tokens is unused now but harmless; the adapter models it.
 model User {
   id            String    @id @default(cuid())
   name          String?
