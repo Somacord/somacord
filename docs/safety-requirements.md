@@ -56,16 +56,54 @@ Source: a safety brainstorm the owner pasted from another AI chat. It has not be
 - **SOS and help** within one or two taps from an active meetup screen, without cluttering the calm everyday UI. Decide the exact behavior with safety advisors; do not imply emergency services are contacted automatically unless that is true.
 - **Internal risk signals:** repeated no-shows, blocks, reports, or boundary violations feed an internal review queue. They are never shown as public scores or ratings.
 
-## 5. Non-code, before inviting people or launching
+## 5. Non-code: rules, report review, and privacy
 
-- Community guidelines: no solicitation, harassment, pressure to move off-venue, or misrepresentation.
-- A written human review process for urgent safety reports: who gets notified and how fast.
-- A privacy and retention policy covering location, check-in, verification, and chat data: what is stored, for how long, how deletion works. Review with legal/privacy specialists.
-- For the private-group phase, tell members plainly that this is an early build with a small group, and how to report a problem.
+These three are owner decisions, not Claude Code tasks. Claude Code only builds the places in the app where they appear (see "What the app needs" at the end of this section). All three are needed before a public launch. A lightweight draft of the first two is needed **before inviting even a small test group**, because Somacord brings strangers together in public places.
+
+### 5.1 Community rules
+
+Plain, everyday wording that matches Somacord's calm, non-dating tone.
+
+- **Non-negotiables, in plain language:** meet only at the public venue shown; no harassment; no solicitation; no pressure to move somewhere else; no misleading profiles; no pattern of no-shows.
+- **Concrete enforcement:** say what happens for minor friction versus severe violations. For example: a warning, a temporary pause, or permanent removal and blocking. The owner decides the exact steps.
+- **Scannable:** a short summary inside the app where people evaluate a plan or report a concern, linking to the full rules. Do not turn onboarding into a legal wall.
+- **Before inviting a test group:** a one-page draft is enough.
+
+### 5.2 Who reviews reports
+
+You do not need a large trust-and-safety team on day one. You do need **one named owner before anyone outside your core circle uses the app**.
+
+- **Named owner:** [OWNER TO FILL IN: name and contact]. This person monitors incoming reports and blocks.
+- **Target response time during testing:** [OWNER TO FILL IN].
+- **Simple triage:** immediate safety, harassment, or threat reports are reviewed first, and the account can be suspended while reviewing. Routine feedback and no-show flags are reviewed afterward.
+- **Urgent escalation:** [OWNER TO FILL IN: what happens when someone reports an immediate danger, and what the app tells them to do. Do not imply emergency services are contacted automatically unless that is true.]
+- **Log patterns privately:** track repeat reports, blocks, and no-shows internally for account review. Never show raw scores to users.
+- **Before inviting a test group:** the owner and response time must be named.
+
+### 5.3 Privacy policy
+
+The blueprint already says location permissions, arrival check-ins, retention, and safety features need legal and privacy review before launch.
+
+- **Data map first:** a plain-English list of everything collected or processed, why it is needed, and how long it is kept. Likely categories: approximate location and distance, optional arrival check-ins, temporary chat messages, verification and liveness data (if added), and block and report records.
+- **Match actual behavior:** the policy must describe what the build really does. For example: no live GPS dots, chats close after meetups, no silent background tracking unless explicitly consented to and built. Rewrite it whenever the build changes.
+- **Legal review before public launch:** have a lawyer or privacy counsel familiar with consumer apps and location, biometric, and safety disclosures review the draft and the terms.
+- **Order:** map data flows from the finished build, then draft, then legal review.
+
+### Practical order
+
+1. **Before inviting a test group:** one-page community rules draft; a named report owner and a response time; tell members it is an early build with a small group and how to report a problem.
+2. **Before public launch:** data map from the finished build; refined rules and escalation steps; legal review of the privacy policy and terms.
+
+### What the app needs (this is the Claude Code part)
+
+- A short community-rules summary shown where people view a plan and where they report a concern, linking to a full rules page.
+- A report flow that records who reported whom, when, and why, visible only to the owner/admins (see section 4).
+- Placeholder pages for the full rules and the privacy policy. Do not write the legal text for the owner.
 
 ## Open questions for the owner
 
 - Which venue categories exactly? (Claude Code proposes a list; owner approves.)
 - Confidence threshold and what to do with venues just under it.
 - How long chats and post-meetup answers are kept.
-- Who reviews reports during the private phase?
+- Who is the named report owner during the private phase, and what response time? (Section 5.2.)
+- What are the enforcement steps for minor versus severe violations? (Section 5.1.)
