@@ -61,6 +61,10 @@ The category list removes the most (about 91% of all places). Within it, the thr
 - A reload must be an upsert keyed on `id`. It never truncates or touches `venue_flags`. Flagged ids are skipped at load time **and** the Share picker query excludes them at read time, so flagging takes effect immediately, before any reload.
 - Rows are added by the owner directly (no screen yet). The table has RLS enabled with no policies, like every other table.
 
+## No user coordinates in responses
+
+Anything that returns activities or venues to a client sends only: venue id, venue name, neighborhood, and the rounded distance text from `formatApproxDistance` (`src/lib/distance.ts`). Never a user's latitude or longitude, never an exact distance. A user's location is used server-side to rank and filter, then discarded; it is not stored with the request. This applies when the Nearby query is built (slice 3).
+
 ## Venue presentation (later, not built)
 
 Before inviting the group (`docs/safety-requirements.md` §1): note in the UI that a venue is a point or area and not an entrance, and never show "closing soon" without real hours data (Overture's `operating_status` is not opening hours).

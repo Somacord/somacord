@@ -96,9 +96,15 @@ The blueprint already says location permissions, arrival check-ins, retention, a
 
 ### What the app needs (this is the Claude Code part)
 
+**Slice 1: build now**
+- Only the `blocks` and `reports` tables in the data model (see section 4). A report row records who reported whom, when, and why. No screens.
+
+**Before inviting the group: do NOT build yet**
 - A short community-rules summary shown where people view a plan and where they report a concern, linking to a full rules page.
-- A report flow that records who reported whom, when, and why, visible only to the owner/admins (see section 4).
+- The report and block screens, and the owner/admin view of reports.
 - Placeholder pages for the full rules and the privacy policy. Do not write the legal text for the owner.
+
+**Phase rule for Claude Code:** in the first PR that adds this file, build only the Slice 1 items from sections 1, 2, 3 and 4 and the table-only item above. Everything else waits until the owner says to start that phase.
 
 ## Open questions for the owner
 
