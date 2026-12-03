@@ -1,3 +1,4 @@
+BEGIN;
 -- PostGIS for venue distance queries (used from the Overture venues migration onward).
 -- Supabase keeps extensions in the "extensions" schema.
 CREATE EXTENSION IF NOT EXISTS postgis WITH SCHEMA extensions;
@@ -102,3 +103,5 @@ ALTER TABLE "users" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "accounts" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "sessions" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "verification_tokens" ENABLE ROW LEVEL SECURITY;
+
+COMMIT;

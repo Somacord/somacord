@@ -38,6 +38,10 @@ npm run dev
 | `AUTH_GOOGLE_ID` | Google OAuth client ID (Google Cloud Console) |
 | `AUTH_GOOGLE_SECRET` | Google OAuth client secret |
 
+## Deploys and migrations
+
+Production deploys apply database migrations automatically; previews never touch the database. See [`docs/deploying.md`](docs/deploying.md).
+
 ## Private-group phase
 
 Only emails in the `allowed_emails` table can sign in. Add or remove people with
