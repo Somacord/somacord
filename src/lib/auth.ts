@@ -1,25 +1,24 @@
 import NextAuth from "next-auth";
-import Resend from "next-auth/providers/resend";
+import Google from "next-auth/providers/google";
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
-import { isEmailAllowed, normalizeEmail } from "@/lib/allowlist";
+import { isEmailAllowed } from "@/lib/allowlist";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   adapter: PrismaAdapter(prisma),
   session: { strategy: "database" },
-  pages: { signIn: "/sign-in", verifyRequest: "/sign-in/check-email", error: "/sign-in" },
+  pages: { signIn: "/sign-in", error: "/sign-in" },
   providers: [
-    Resend({
-      // AUTH_RESEND_KEY is read from the environment automatically.
-      from: process.env.EMAIL_FROM,
-      normalizeIdentifier: normalizeEmail,
-    }),
+    // AUTH_GOOGLE_ID and AUTH_GOOGLE_SECRET are read from the environment automatically.
+    // Account linking by email is safe here because we only accept Google emails Google has verified (below).
+    Google({ allowDangerousEmailAccountLinking: true }),
   ],
   callbacks: {
-    // Invite-only gate. Runs when the link is requested AND again when it is clicked,
-    // so an email removed from the allowlist in between cannot sign in.
-    async signIn({ user }) {
+    // Invite-only gate. Runs when someone finishes Google sign-in, BEFORE any account is created,
+    // so an uninvited Google account leaves nothing behind. Only Google-verified emails count.
+    async signIn({ user, account, profile }) {
+      if (account?.provider === "google" && profile?.email_verified !== true) return false;
       return isEmailAllowed(user.email);
     },
   },

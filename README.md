@@ -12,7 +12,7 @@ docs/ux-blueprint.md         Screens, journey map, copy system, safety
 docs/brand-identity.md       Brand strategy, palette, typography, voice
 docs/originals/              Original .docx files
 src/lib/copy.ts              Every user-facing string
-src/lib/auth.ts              Auth.js (Resend magic link) + invite-only check
+src/lib/auth.ts              Auth.js (Google sign-in) + invite-only check
 src/app/globals.css          Design tokens (palette, Inter, semantic colours)
 prisma/                      Schema and migrations
 scripts/                     allow-email, check-contrast (Overture loader comes later)
@@ -35,15 +35,15 @@ npm run dev
 | `DATABASE_URL` | Supabase **pooled** connection string (port 6543), used at runtime |
 | `DIRECT_URL` | Supabase **direct** connection string (port 5432), used by migrations |
 | `AUTH_SECRET` | Random secret for Auth.js (`npx auth secret`) |
-| `AUTH_RESEND_KEY` | Resend API key |
-| `EMAIL_FROM` | Sender on a domain verified in Resend |
+| `AUTH_GOOGLE_ID` | Google OAuth client ID (Google Cloud Console) |
+| `AUTH_GOOGLE_SECRET` | Google OAuth client secret |
 
 ## Private-group phase
 
 Only emails in the `allowed_emails` table can sign in. Add or remove people with
 `npm run db:allow-email -- [--remove] person@example.com`, or edit the table in Supabase.
-The allowlist is checked when a sign-in link is requested, again when it is clicked, and on every
-signed-in page load, so removing an email ends access immediately. The whole site is `noindex`
+The allowlist is checked against the Google-verified email when someone finishes signing in (before any
+account is created) and on every signed-in page load, so removing an email ends access immediately. The whole site is `noindex`
 (response header, meta tag and `robots.txt`).
 
 ## Design tokens
