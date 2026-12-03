@@ -87,13 +87,11 @@ export const copy = {
     // NOT IN BLUEPRINT: placeholders for the private-group phase.
     title: "Sign in to Somacord",
     private: "Somacord is invite-only right now.",
-    emailLabel: "Email",
-    emailPlaceholder: "you@example.com",
-    action: "Email me a sign-in link",
-    sentTitle: "Check your email",
-    sentBody: "If this address has an invitation, a sign-in link is on its way. It works once.",
-    tryAgain: "Use a different email",
-    invalidEmail: "Enter a valid email address.",
+    google: "Continue with Google",
+    googleOpening: "Opening Google…",
+    helper: "Use the Google account your invitation was sent to.",
+    notInvited: "That Google account hasn't been invited yet. Try the account your invitation was sent to.",
+    failed: "Sign-in didn't work. Please try again.",
     signOut: "Sign out",
   },
 } as const;
