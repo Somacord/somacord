@@ -1,6 +1,8 @@
 # Venue loading plan (Overture Maps Places)
 
-Status: **plan only, nothing is loaded and no loader script exists yet.** It follows `docs/safety-requirements.md` §1 and `CLAUDE.md` ("Public venues only, from Overture Maps"). The category list below is **proposed and needs the owner's approval before any load.**
+Status: **plan only, nothing is loaded and no loader script exists yet.** It follows `docs/safety-requirements.md` §1 and `CLAUDE.md` ("Public venues only, from Overture Maps").
+
+**Owner approved (2026-12-03):** the category list below, confidence ≥ 0.8, and dropping places with no `operating_status`. The loader itself is a later slice and has not been started; do not load venues until the owner says to.
 
 ## Release and fields (checked against the real data)
 
@@ -22,7 +24,7 @@ Launch area (owner decision): 40.55 to 40.85 N, −112.10 to −111.75 W. That b
 4. **Confidence threshold** (see below).
 5. **Suppression list:** drop any `id` present in `venue_flags`.
 
-## Proposed category list (needs approval)
+## Approved category list
 
 Included:
 - Food and drink: `cafe`, `coffee_shop`, `bakery`, `bubble_tea_shop`, `smoothie_juice_bar`, `ice_cream_shop`, `dessert_shop`, `diner`, `fast_food_restaurant`, and every restaurant type (`restaurant` ancestor).
@@ -36,7 +38,7 @@ Excluded on purpose:
 - `hiking_trail`: trailheads can be isolated, which conflicts with "busy, well-lit public spots".
 - `amusement_park`, `mobile_home_park`: they match "park" by name but are not what we mean.
 
-Open for the owner: whether `college_university` (campus entries) and `gym` should stay, and whether bars should ever be added.
+Bars and similar can be added later by editing the config; that needs a new owner decision.
 
 ## What the filters remove (launch area, release `2026-11-18.0`)
 
@@ -51,9 +53,9 @@ Open for the owner: whether `college_university` (campus entries) and `gym` shou
 
 The category list removes the most (about 91% of all places). Within it, the threshold barely matters: 0.7 versus 0.9 differs by about 320 venues, because the venues we want are mostly well-confirmed (median confidence across all places is 0.92).
 
-**Recommendation: confidence ≥ 0.8**, which keeps 3,816 venues. **Owner decisions needed:**
-- Threshold: 0.8, or another value.
-- **Null status:** 981 in-category places have no `operating_status`; 216 of those have confidence ≥ 0.8. Recommendation is to drop them (the safety doc says drop anything "not open"). They can be re-added later through the config.
+**Decided: confidence ≥ 0.8**, which keeps 3,816 venues.
+
+**Decided: drop null status.** 981 in-category places have no `operating_status` (216 of them have confidence ≥ 0.8). The safety doc says drop anything "not open". They can be re-added later through the config.
 
 ## Suppression without reloading (`venue_flags`)
 
