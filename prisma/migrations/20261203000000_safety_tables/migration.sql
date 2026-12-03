@@ -1,3 +1,4 @@
+BEGIN;
 -- Safety tables: blocks, reports, venue_flags (docs/safety-requirements.md)
 
 -- CreateTable
@@ -68,3 +69,5 @@ ALTER TABLE "reports" ADD CONSTRAINT "reports_status_valid" CHECK ("status" IN (
 ALTER TABLE "blocks" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "reports" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "venue_flags" ENABLE ROW LEVEL SECURITY;
+
+COMMIT;
