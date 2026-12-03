@@ -37,6 +37,18 @@ export const copy = {
     timeLabel: "When?",
     primaryAction: "Share activity",
     confirmation: "You're visible nearby.",
+    comingSoon: "Sharing is coming soon.", // NOT IN BLUEPRINT: placeholder until the Share slice
+  },
+
+  messages: {
+    // NOT IN BLUEPRINT: placeholders
+    title: "Messages",
+    empty: "Chats open after someone approves a request.",
+  },
+
+  profile: {
+    // NOT IN BLUEPRINT: placeholder
+    title: "Profile",
   },
 
   activity: {

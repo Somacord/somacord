@@ -43,3 +43,17 @@ body {
   font-family: var(--font-sans);
   font-feature-settings: "tnum" 1; /* tabular numerals for times and distances */
 }
+
+/* iPhone Safari zooms the page when a focused field is under 16px. Never go below it. */
+input,
+select,
+textarea {
+  font-size: max(16px, 1em);
+}
+
+/* Avoid the grey flash on tap and the double-tap zoom delay on controls. */
+a,
+button {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
