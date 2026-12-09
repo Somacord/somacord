@@ -164,6 +164,8 @@ export const copy = {
       "Don't pressure anyone to go somewhere else, especially a home.",
       "Be who your profile says you are.",
       "Show up, or say you can't.",
+      "To report a problem, tap Report or block on a person's activity, your chat, or the check-in screen. You can also block someone without reporting.",
+      "If you're in danger now, call 911. Somacord doesn't contact emergency services.",
       "Breaking these rules can end your access.",
     ],
     // Must describe what the app really does. Update when that changes.
@@ -175,7 +177,7 @@ export const copy = {
       "Your live location is never shown to other people.",
       "People running this test can review reports, including names and emails.",
       "Our services include Google sign-in, Vercel hosting, Supabase storage and, if turned on, Resend email.",
-      "To have your data deleted, ask the person who invited you.",
+      "To have your account and data deleted, ask the person who invited you. They remove it by hand, and reports about safety may be kept.",
     ],
   },
 
