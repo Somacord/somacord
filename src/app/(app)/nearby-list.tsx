@@ -57,7 +57,7 @@ export function NearbyList({ initial }: { initial: Card[] }) {
               {card.note && <p className="mt-3 break-words rounded-xl bg-cream px-3 py-2 text-sm">{card.note}</p>}
               <div className="mt-3 flex items-center justify-between gap-3 border-t border-border pt-3">
                 <span className="flex items-center gap-2 text-sm font-semibold">
-                  <Avatar name={card.who} />
+                  <Avatar name={card.who} image={card.photo} />
                   {card.who}
                 </span>
                 <span className="rounded-full bg-blue-strong px-4 py-2 text-sm font-semibold text-white">{copy.nearby.cardAction}</span>

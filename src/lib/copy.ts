@@ -63,12 +63,23 @@ export const copy = {
     empty: "Chats open after someone approves a request.",
     yours: "Your activities",
     asked: "Activities you asked to join",
-    chatSoon: "Chat is coming soon.",
+    open: "Open chats",
+    checkins: "How did it go?",
+    send: "Send",
+    placeholder: "Say where you are",
+    openChat: "Open chat",
   },
 
   profile: {
     // NOT IN BLUEPRINT: placeholder
     title: "Profile",
+    finish: "Finish your profile to share or join.",
+    firstName: "First name",
+    bio: "One line about you",
+    adult: "I confirm I'm 18 or older.",
+    save: "Save profile",
+    saved: "Profile saved.",
+    invalid: "Add your first name and a short line, and confirm your age.",
     attribution: "Place data from Overture Maps Foundation (overturemaps.org).",
   },
 
@@ -113,6 +124,24 @@ export const copy = {
     chatExpiry: "This chat closes after the meetup.",
   },
 
+  safety: {
+    // NOT IN BLUEPRINT except where noted
+    reportOrBlock: "Report or block",
+    reason: "What happened?",
+    reasons: ["Harassment", "Pressure to go somewhere else", "Didn't show up", "Misleading profile", "Something else"],
+    details: "Details (optional)",
+    report: "Send report and block",
+    block: "Block without reporting",
+    explain: "Blocking hides you from each other and closes your chat.",
+    emergency: "If you're in danger now, call 911. Somacord doesn't contact emergency services.",
+    question: "Did they show up, and did you feel safe?", // §5E
+    safe: "Yes to both",
+    noShow: "They didn't show up",
+    unsafe: "I didn't feel safe",
+    private: "Your answer is private.",
+    thanks: "Thanks for checking in.", // §5E
+  },
+
   states: {
     // §7
     noActivities: "Nothing nearby just yet.",
@@ -135,8 +164,11 @@ export const copy = {
     private: "Somacord is invite-only right now.",
     google: "Continue with Google",
     googleOpening: "Opening Google…",
-    helper: "Use the Google account your invitation was sent to.",
-    notInvited: "That Google account hasn't been invited yet. Try the account your invitation was sent to.",
+    helper: "Use the email your invitation was sent to.",
+    notInvited: "That email hasn't been invited yet. Use the address your invitation was sent to.",
+    emailLabel: "Email",
+    emailAction: "Email me a sign-in link",
+    checkEmail: "Check your email for a sign-in link.",
     failed: "Sign-in didn't work. Please try again.",
     signOut: "Sign out",
   },

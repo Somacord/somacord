@@ -1,0 +1,47 @@
+import { prisma } from "@/lib/db";
+import { blockedIds } from "@/lib/activities";
+
+export const MAX_BIO = 100;
+export const MAX_MESSAGE = 300;
+/** Chat closes this long after the activity ends. */
+export const CHAT_GRACE_MS = 60 * 60_000;
+
+export async function profileComplete(userId: string): Promise<boolean> {
+  const u = await prisma.user.findUnique({ where: { id: userId }, select: { name: true, bio: true, adultConfirmedAt: true } });
+  return Boolean(u?.name && u.bio && u.adultConfirmedAt);
+}
+
+/** An approved meetup this person is part of, or null. */
+export async function meetup(requestId: string, userId: string) {
+  const request = await prisma.joinRequest.findFirst({
+    where: { id: requestId, status: "approved", OR: [{ requesterId: userId }, { activity: { userId } }] },
+    include: {
+      requester: { select: { id: true, name: true } },
+      activity: { include: { venue: { select: { name: true } }, user: { select: { id: true, name: true } } } },
+    },
+  });
+  if (!request) return null;
+  const other = request.requesterId === userId ? request.activity.user : request.requester;
+  const blocked = (await blockedIds(userId)).includes(other.id);
+  const now = Date.now();
+  const ends = request.activity.endsAt.getTime();
+  return { request, other, blocked, chatOpen: !blocked && now < ends + CHAT_GRACE_MS, ended: now >= ends };
+}
+
+/** Report and block are only for people you have actually come across. */
+export async function canActOn(userId: string, targetId: string): Promise<boolean> {
+  if (userId === targetId) return false;
+  const [request, listing] = await Promise.all([
+    prisma.joinRequest.findFirst({
+      where: {
+        OR: [
+          { requesterId: userId, activity: { userId: targetId } },
+          { requesterId: targetId, activity: { userId } },
+        ],
+      },
+      select: { id: true },
+    }),
+    prisma.activity.findFirst({ where: { userId: targetId, endsAt: { gt: new Date() } }, select: { id: true } }),
+  ]);
+  return Boolean(request || listing);
+}

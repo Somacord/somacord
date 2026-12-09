@@ -1,4 +1,6 @@
+import Link from "next/link";
 import { requireUser } from "@/lib/auth";
+import { ReportBlock } from "@/components/report-block";
 import { MAX_NOTE, displayName, formatTime, formatWindow, visibleActivity } from "@/lib/activities";
 import { copy } from "@/lib/copy";
 import { answerRequest, askToJoin } from "../../actions";
@@ -33,10 +35,16 @@ export default async function ActivityPage({ params }: { params: Promise<{ id: s
         <p className="text-muted">{place}</p>
         {activity.note && <p className="break-words rounded-xl bg-cream px-3 py-2">{activity.note}</p>}
         <p className="flex items-center gap-2 border-t border-border pt-3 font-semibold">
-          <Avatar name={displayName(activity.user.name)} />
+          <Avatar name={displayName(activity.user.name)} image={activity.user.image} />
           {mine ? copy.activity.yours : displayName(activity.user.name)}
         </p>
+        {!mine && activity.user.bio && <p className="break-words text-muted">{activity.user.bio}</p>}
       </div>
+      {approved && (mine || approved.requesterId === user.id) && (
+        <Link href={`/chat/${approved.id}`} className={`${primary} flex items-center justify-center`}>
+          {copy.messages.openChat}
+        </Link>
+      )}
       {meeting && (
         <TellFriend text={copy.activity.shareText({ title: activity.title, place, time: formatTime(activity.startsAt), who: meeting })} />
       )}
@@ -47,7 +55,11 @@ export default async function ActivityPage({ params }: { params: Promise<{ id: s
           {activity.requests.length === 0 && <p className="text-muted">{copy.activity.noRequests}</p>}
           {activity.requests.map((r) => (
             <div key={r.id} className={card}>
-              <p className="font-semibold">{displayName(r.requester.name)}</p>
+              <p className="flex items-center gap-2 font-semibold">
+                <Avatar name={displayName(r.requester.name)} image={r.requester.image} />
+                {displayName(r.requester.name)}
+              </p>
+              {r.requester.bio && <p className="mt-2 break-words text-sm">{r.requester.bio}</p>}
               {r.note && <p className="break-words text-muted">{r.note}</p>}
               {r.status === "pending" && !filled ? (
                 <div className="mt-3 flex gap-2">
@@ -61,6 +73,9 @@ export default async function ActivityPage({ params }: { params: Promise<{ id: s
               ) : (
                 <p className="mt-2 text-muted">{status[r.status as keyof typeof status]}</p>
               )}
+              <div className="mt-3">
+                <ReportBlock targetId={r.requesterId} />
+              </div>
             </div>
           ))}
         </section>
@@ -78,6 +93,7 @@ export default async function ActivityPage({ params }: { params: Promise<{ id: s
           <button type="submit" className={primary}>{copy.activity.primaryAction}</button>
         </form>
       )}
+      {!mine && <ReportBlock targetId={activity.userId} />}
     </main>
   );
 }

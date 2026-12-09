@@ -1,5 +1,7 @@
 import { copy } from "@/lib/copy";
-import { signInWithGoogle } from "./actions";
+import { emailSignInEnabled } from "@/lib/auth";
+import { input, secondaryButton } from "@/components/ui";
+import { signInWithEmail, signInWithGoogle } from "./actions";
 import { GoogleButton } from "./google-button";
 
 export default async function SignInPage({ searchParams }: PageProps<"/sign-in">) {
@@ -15,15 +17,24 @@ export default async function SignInPage({ searchParams }: PageProps<"/sign-in">
         <p className="text-base text-muted">{copy.signIn.private}</p>
       </div>
 
-      <form action={signInWithGoogle} className="flex flex-col gap-4">
+      <div className="flex flex-col gap-4">
         {message && (
           <p role="alert" className="rounded-lg bg-error-bg px-3 py-3 text-base text-error">
             {message}
           </p>
         )}
-        <GoogleButton />
+        <form action={signInWithGoogle}>
+          <GoogleButton />
+        </form>
+        {emailSignInEnabled && (
+          <form action={signInWithEmail} className="flex flex-col gap-3">
+            <label htmlFor="email" className="font-semibold">{copy.signIn.emailLabel}</label>
+            <input id="email" name="email" type="email" autoComplete="email" required className={input} />
+            <button type="submit" className={secondaryButton}>{copy.signIn.emailAction}</button>
+          </form>
+        )}
         <p className="text-center text-sm text-muted">{copy.signIn.helper}</p>
-      </form>
+      </div>
     </main>
   );
 }

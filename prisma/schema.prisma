@@ -24,6 +24,8 @@ model User {
   email         String    @unique
   emailVerified DateTime? @map("email_verified")
   image         String?
+  bio              String?
+  adultConfirmedAt DateTime? @map("adult_confirmed_at")
   createdAt     DateTime  @default(now()) @map("created_at")
   updatedAt     DateTime  @updatedAt @map("updated_at")
 
@@ -37,6 +39,8 @@ model User {
 
   activities   Activity[]
   joinRequests JoinRequest[]
+  messages     Message[]
+  feedback     Feedback[]
 
   @@map("users")
 }
@@ -179,8 +183,39 @@ model JoinRequest {
 
   activity  Activity @relation(fields: [activityId], references: [id], onDelete: Cascade)
   requester User     @relation(fields: [requesterId], references: [id], onDelete: Cascade)
+  messages  Message[]
+  feedback  Feedback[]
 
   @@unique([activityId, requesterId])
   @@index([requesterId])
   @@map("join_requests")
+}
+
+model Message {
+  id        String   @id @default(cuid())
+  requestId String   @map("request_id")
+  senderId  String   @map("sender_id")
+  body      String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  request JoinRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  sender  User        @relation(fields: [senderId], references: [id], onDelete: Cascade)
+
+  @@index([requestId, createdAt])
+  @@map("messages")
+}
+
+// Private after-meetup answer. Never shown to the other person.
+model Feedback {
+  id        String   @id @default(cuid())
+  requestId String   @map("request_id")
+  userId    String   @map("user_id")
+  outcome   String   // safe | no_show | unsafe (CHECK in migration)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  request JoinRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  user    User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([requestId, userId])
+  @@map("feedback")
 }
