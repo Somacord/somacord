@@ -142,6 +142,43 @@ export const copy = {
     thanks: "Thanks for checking in.", // §5E
   },
 
+  reports: {
+    title: "Reports",
+    none: "Nothing to review.",
+    about: "About",
+    from: "From",
+    remove: "Remove their access",
+    close: "Mark reviewed",
+    checkins: "Check-in concerns",
+  },
+
+  legal: {
+    rulesTitle: "Community rules",
+    privacyTitle: "Privacy",
+    draft: "Early test draft. Not yet reviewed by a lawyer.",
+    rules: [
+      "Somacord is for people 18 and older.",
+      "It's for company, not dating.",
+      "Meet only at the public place shown.",
+      "No harassment or solicitation.",
+      "Don't pressure anyone to go somewhere else, especially a home.",
+      "Be who your profile says you are.",
+      "Show up, or say you can't.",
+      "Breaking these rules can end your access.",
+    ],
+    // Must describe what the app really does. Update when that changes.
+    privacy: [
+      "We store your name, email, account photo link, bio and age confirmation.",
+      "We store your activities, join requests, chat messages, check-in answers, blocks and reports.",
+      "Ended activities and closed chats are hidden in the app, but they are not automatically deleted.",
+      "If you tap Show distances, your location is used to sort the list and isn't saved by the app.",
+      "Your live location is never shown to other people.",
+      "People running this test can review reports, including names and emails.",
+      "Our services include Google sign-in, Vercel hosting, Supabase storage and, if turned on, Resend email.",
+      "To have your data deleted, ask the person who invited you.",
+    ],
+  },
+
   states: {
     // §7
     noActivities: "Nothing nearby just yet.",
