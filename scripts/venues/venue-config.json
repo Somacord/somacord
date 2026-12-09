@@ -1,0 +1,8 @@
+{
+  "release": "2026-11-18.0",
+  "bbox": { "south": 40.55, "north": 40.85, "west": -112.10, "east": -111.75 },
+  "minConfidence": 0.8,
+  "include": ["cafe", "coffee_shop", "bakery", "bubble_tea_shop", "smoothie_juice_bar", "ice_cream_shop", "dessert_shop", "diner", "fast_food_restaurant", "park", "gym", "sport_or_fitness_facility", "yoga_studio", "library", "community_center", "museum", "history_museum", "bookstore", "college_university", "shopping_mall", "farmers_market"],
+  "includeAncestors": ["restaurant"],
+  "exclude": ["bar", "pub", "brewery", "cocktail_bar", "hiking_trail", "amusement_park", "mobile_home_park"]
+}
