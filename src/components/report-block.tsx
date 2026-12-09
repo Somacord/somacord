@@ -2,10 +2,10 @@ import { blockPerson, reportPerson } from "@/app/(app)/people-actions";
 import { copy } from "@/lib/copy";
 import { input, secondaryButton } from "@/components/ui";
 
-export function ReportBlock({ targetId, open }: { targetId: string; open?: boolean }) {
+export function ReportBlock({ targetId, open, name }: { targetId: string; open?: boolean; name?: string }) {
   return (
     <details open={open} className="rounded-2xl border border-border bg-surface px-5 py-1">
-      <summary className="min-h-11 cursor-pointer py-3 text-sm font-semibold">{copy.safety.reportOrBlock}</summary>
+      <summary className="min-h-11 cursor-pointer py-3 text-sm font-semibold">{name ? `${copy.safety.reportOrBlock}: ${name}` : copy.safety.reportOrBlock}</summary>
       <div className="flex flex-col gap-3 pb-4">
         <p className="text-sm text-muted">{copy.safety.explain}</p>
         <p className="text-sm font-semibold">{copy.safety.emergency}</p>

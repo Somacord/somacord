@@ -30,6 +30,7 @@ export const copy = {
     cardAction: "Ask to join",
     emptyTitle: "Nothing nearby just yet.",
     emptyBody: "Share what you're already doing and see who wants to join.",
+    openTable: (n: number) => `Open table · ${n} ${n === 1 ? "spot" : "spots"} left`,
   },
 
   share: {
@@ -44,6 +45,9 @@ export const copy = {
     // NOT IN BLUEPRINT: below
     tags: ["Quick bite", "Coffee or cowork", "Dog walk", "Gym session"],
     noteLabel: "Add a short note (optional)",
+    single: "1-on-1",
+    group: "Open table (up to 4 people)",
+    sizeLabel: "Who can join?",
     publicOnly: "Public places only. Your live location isn't shown. Activities last one hour.",
     quietHours: "Activities can't start between 11 PM and 6 AM. Pick another time.",
     venueSearch: "Search places",
@@ -81,6 +85,9 @@ export const copy = {
     saved: "Profile saved.",
     paused: "Sharing and joining are paused on your account. Ask the person who invited you.",
     invalid: "Add your first name and a short line, and confirm your age.",
+    photoLabel: "Change photo",
+    photoSaved: "Photo saved.",
+    photoFailed: "That photo didn't upload. Try a JPG, PNG or WebP.",
     attribution: "Place data from Overture Maps Foundation (overturemaps.org).",
   },
 
@@ -173,6 +180,7 @@ export const copy = {
       "No harassment or solicitation.",
       "Don't pressure anyone to go somewhere else, especially a home.",
       "Be who your profile says you are.",
+      "At an open table, everyone approved shares one chat.",
       "Show up, or say you can't.",
       "To report a problem, tap Report or block on a person's activity, your chat, or the check-in screen. You can also block someone without reporting.",
       "If you're in danger now, call 911. Somacord doesn't contact emergency services.",
@@ -180,7 +188,7 @@ export const copy = {
     ],
     // Must describe what the app really does. Update when that changes.
     privacy: [
-      "We store your name, email, account photo link, bio and age confirmation.",
+      "We store your name, email, bio, age confirmation and profile photo, either your Google photo link or one you upload.",
       "We store your activities, join requests, chat messages, check-in answers, blocks and reports.",
       "Activities, chats and check-in answers are deleted about 30 days after the activity ends. Reports and blocks are kept.",
       "If you tap Show distances or I've arrived, your location is used once and isn't saved.",

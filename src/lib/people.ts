@@ -62,3 +62,24 @@ export async function canUsePass(userId: string): Promise<boolean> {
   });
   return new Set(rows.map((r) => r.userId)).size < NO_SHOW_LIMIT;
 }
+
+/** A meetup of one or more approved people around one activity. Everyone approved shares one chat. */
+export async function groupMeetup(activityId: string, userId: string) {
+  const activity = await prisma.activity.findUnique({
+    where: { id: activityId },
+    include: {
+      venue: { select: { name: true } },
+      user: { select: { id: true, name: true } },
+      requests: { where: { status: "approved" }, include: { requester: { select: { id: true, name: true } } } },
+    },
+  });
+  if (!activity || activity.requests.length === 0) return null;
+  if (activity.userId !== userId && !activity.requests.some((r) => r.requesterId === userId)) return null;
+  const others = [activity.user, ...activity.requests.map((r) => r.requester)].filter((p) => p.id !== userId);
+  const blockedList = await blockedIds(userId);
+  // A block with anyone at the table closes the chat for the person who is blocked or blocking.
+  const blocked = others.some((p) => blockedList.includes(p.id));
+  const now = Date.now();
+  const ends = activity.endsAt.getTime();
+  return { activity, others, blocked, chatOpen: !blocked && now < ends + CHAT_GRACE_MS, ended: now >= ends };
+}

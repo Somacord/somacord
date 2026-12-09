@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import { ReportBlock } from "@/components/report-block";
-import { MAX_NOTE, displayName, formatTime, formatWindow, visibleActivity } from "@/lib/activities";
+import { MAX_NOTE, displayName, formatWindow, formatTime, visibleActivity } from "@/lib/activities";
 import { copy } from "@/lib/copy";
-import { answerRequest, askToJoin } from "../../actions";
 import { Avatar, Tag, card, input, primaryButton as primary, secondaryButton } from "@/components/ui";
+import { answerRequest, askToJoin } from "../../actions";
 import { TellFriend } from "./tell-friend";
 
 const shell = "mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-4 py-8";
@@ -19,17 +19,21 @@ export default async function ActivityPage({ params }: { params: Promise<{ id: s
 
   const mine = activity.userId === user.id;
   const request = activity.requests.find((r) => r.requesterId === user.id);
-  const approved = activity.requests.find((r) => r.status === "approved");
-  const filled = Boolean(approved);
+  const approved = activity.requests.filter((r) => r.status === "approved");
+  const full = approved.length >= activity.capacity;
+  // Only the people at the table get the chat and the share button.
+  const inMeetup = approved.length > 0 && (mine || request?.status === "approved");
   const place = [activity.venue.name, activity.venue.neighborhood].filter(Boolean).join(" · ");
-  // Offered only to the two people meeting, once approved.
-  const meeting = mine ? approved && displayName(approved.requester.name) : request?.status === "approved" && displayName(activity.user.name);
+  const who = mine ? approved.map((r) => displayName(r.requester.name)).join(", ") : displayName(activity.user.name);
   const status = { pending: copy.activity.pending, approved: copy.approval.approved, declined: copy.activity.declined };
 
   return (
     <main className={shell}>
       <div className={`flex flex-col gap-3 ${card}`}>
-        <div><Tag>{copy.activity.publicPlace}</Tag></div>
+        <div className="flex flex-wrap gap-2">
+          <Tag>{copy.activity.publicPlace}</Tag>
+          {activity.capacity > 1 && !full && <Tag>{copy.nearby.openTable(activity.capacity - approved.length)}</Tag>}
+        </div>
         <h1 className="text-2xl font-bold">{activity.title}</h1>
         <p className="font-semibold">{formatWindow(activity.startsAt, activity.endsAt)}</p>
         <p className="text-muted">{place}</p>
@@ -40,13 +44,13 @@ export default async function ActivityPage({ params }: { params: Promise<{ id: s
         </p>
         {!mine && activity.user.bio && <p className="break-words text-muted">{activity.user.bio}</p>}
       </div>
-      {approved && (mine || approved.requesterId === user.id) && (
-        <Link href={`/chat/${approved.id}`} className={`${primary} flex items-center justify-center`}>
-          {copy.messages.openChat}
-        </Link>
-      )}
-      {meeting && (
-        <TellFriend text={copy.activity.shareText({ title: activity.title, place, time: formatTime(activity.startsAt), who: meeting })} />
+      {inMeetup && (
+        <>
+          <Link href={`/chat/${activity.id}`} className={`${primary} flex items-center justify-center`}>
+            {copy.messages.openChat}
+          </Link>
+          <TellFriend text={copy.activity.shareText({ title: activity.title, place, time: formatTime(activity.startsAt), who })} />
+        </>
       )}
 
       {mine ? (
@@ -61,7 +65,7 @@ export default async function ActivityPage({ params }: { params: Promise<{ id: s
               </p>
               {r.requester.bio && <p className="mt-2 break-words text-sm">{r.requester.bio}</p>}
               {r.note && <p className="break-words text-muted">{r.note}</p>}
-              {r.status === "pending" && !filled ? (
+              {r.status === "pending" && !full ? (
                 <div className="mt-3 flex gap-2">
                   <form action={answerRequest.bind(null, activity.id, r.id, "approved")} className="flex-1">
                     <button type="submit" className={primary}>{copy.activity.approve}</button>
@@ -83,7 +87,7 @@ export default async function ActivityPage({ params }: { params: Promise<{ id: s
         <p role="status">
           {request.status === "approved" ? copy.approval.approved : request.status === "declined" ? copy.states.requestDeclined : copy.states.requestPending}
         </p>
-      ) : filled ? (
+      ) : full ? (
         <p>{copy.states.activityEnded}</p>
       ) : (
         <form action={askToJoin.bind(null, activity.id)} className="flex flex-col gap-3">
