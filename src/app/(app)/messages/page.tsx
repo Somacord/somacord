@@ -42,9 +42,15 @@ export default async function MessagesPage() {
   const activityRows = (list: typeof yours) =>
     list.map((a) => ({ key: a.id, href: `/activity/${a.id}`, title: a.title, time: formatTime(a.startsAt) }));
 
+  const seen = new Set<string>();
+  const chatRows = chats
+    .filter((r) => !blocked.includes(other(r).id))
+    .filter((r) => !seen.has(r.activityId) && seen.add(r.activityId))
+    .map((r) => ({ key: r.activityId, href: `/chat/${r.activityId}`, title: r.activity.title, time: formatTime(r.activity.startsAt) }));
+
   const sections = [
     { title: copy.messages.checkins, rows: meetRows(due, "/checkin") },
-    { title: copy.messages.open, rows: meetRows(chats.filter((r) => !blocked.includes(other(r).id)), "/chat") },
+    { title: copy.messages.open, rows: chatRows },
     { title: copy.messages.yours, rows: activityRows(yours) },
     { title: copy.messages.asked, rows: activityRows(asked) },
   ].filter((s) => s.rows.length > 0);

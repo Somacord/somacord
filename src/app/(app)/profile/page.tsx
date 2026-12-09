@@ -5,7 +5,9 @@ import { copy } from "@/lib/copy";
 import { prisma } from "@/lib/db";
 import { MAX_BIO } from "@/lib/people";
 import { Avatar, card, input, primaryButton } from "@/components/ui";
+import { photosEnabled } from "@/lib/storage";
 import { saveProfile } from "../people-actions";
+import { PhotoField } from "./photo-field";
 
 export default async function ProfilePage({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
   const user = await requireUser();
@@ -19,6 +21,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
       {status === "saved" && <p role="status" className="text-success">{copy.profile.saved}</p>}
       {status === "paused" && <p role="alert" className="text-error">{copy.profile.paused}</p>}
       {status === "invalid" && <p role="alert" className="text-error">{copy.profile.invalid}</p>}
+      {photosEnabled && <PhotoField />}
       <form action={saveProfile} className={`flex flex-col gap-3 ${card}`}>
         <Avatar name={me.name ?? "?"} image={me.image} />
         <label className="flex flex-col gap-1 font-semibold">

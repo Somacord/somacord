@@ -88,6 +88,8 @@ export type Card = {
   id: string;
   title: string;
   note: string | null;
+  group: boolean;
+  spots: number;
   who: string;
   photo: string | null;
   venue: string;
@@ -108,19 +110,21 @@ export async function nearbyCards(viewerId: string, from: Coords | null): Promis
       userId: { notIn: [viewerId, ...blocked] },
       venueId: { notIn: flagged },
       user: { suspendedAt: null, ...(openSignup() ? {} : { email: { in: allowed.map((a) => a.email), mode: "insensitive" as const } }) },
-      requests: { none: { status: "approved" } },
     },
-    include: { venue: true, user: { select: { name: true, image: true } } },
+    include: { venue: true, user: { select: { name: true, image: true } }, requests: { where: { status: "approved" }, select: { id: true } } },
     orderBy: { startsAt: "asc" },
     take: 100,
   });
   return rows
+    .filter((row) => row.requests.length < row.capacity)
     .map((row) => ({ row, meters: from ? metersBetween(from, row.venue) : null }))
     .sort((a, b) => (a.meters ?? 0) - (b.meters ?? 0))
     .map(({ row, meters }) => ({
       id: row.id,
       title: row.title,
       note: row.note,
+      group: row.capacity > 1,
+      spots: row.capacity - row.requests.length,
       who: displayName(row.user.name),
       photo: row.user.image,
       venue: row.venue.name,

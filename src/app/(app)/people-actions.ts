@@ -6,7 +6,8 @@ import { requireUser } from "@/lib/auth";
 import { copy } from "@/lib/copy";
 import { prisma } from "@/lib/db";
 import { alertAdmins, isAdmin } from "@/lib/admin";
-import { MAX_BIO, MAX_MESSAGE, canActOn, meetup } from "@/lib/people";
+import { MAX_BIO, MAX_MESSAGE, canActOn, groupMeetup, meetup } from "@/lib/people";
+import { MAX_PHOTO_BYTES, photosEnabled, uploadAvatar } from "@/lib/storage";
 import { displayName, metersBetween } from "@/lib/activities";
 
 export async function saveProfile(form: FormData) {
@@ -18,12 +19,26 @@ export async function saveProfile(form: FormData) {
   redirect("/profile?status=saved");
 }
 
-export async function sendMessage(requestId: string, form: FormData) {
+export async function sendMessage(activityId: string, form: FormData) {
   const user = await requireUser();
   const body = String(form.get("body") ?? "").trim().slice(0, MAX_MESSAGE);
-  const found = await meetup(requestId, user.id);
-  if (body && found?.chatOpen) await prisma.message.create({ data: { requestId, senderId: user.id, body } });
-  revalidatePath(`/chat/${requestId}`);
+  const found = await groupMeetup(activityId, user.id);
+  if (body && found?.chatOpen) await prisma.message.create({ data: { activityId, senderId: user.id, body } });
+  revalidatePath(`/chat/${activityId}`);
+}
+
+export async function uploadPhoto(form: FormData) {
+  const user = await requireUser();
+  const file = form.get("photo");
+  if (!photosEnabled || !(file instanceof File) || file.size === 0 || file.size > MAX_PHOTO_BYTES) return { ok: false as const };
+  try {
+    const url = await uploadAvatar(user.id, new Uint8Array(await file.arrayBuffer()));
+    await prisma.user.update({ where: { id: user.id }, data: { image: url } });
+    revalidatePath("/profile");
+    return { ok: true as const };
+  } catch {
+    return { ok: false as const };
+  }
 }
 
 async function block(userId: string, targetId: string) {
@@ -64,14 +79,14 @@ export async function answerCheckin(requestId: string, outcome: "safe" | "no_sho
 }
 
 /** One-time check against the venue. The location is compared and thrown away; only a chat line is saved. */
-export async function arriveAtVenue(requestId: string, from: { latitude: number; longitude: number }) {
+export async function arriveAtVenue(activityId: string, from: { latitude: number; longitude: number }) {
   const user = await requireUser();
-  const found = await meetup(requestId, user.id);
+  const found = await groupMeetup(activityId, user.id);
   const valid = Number.isFinite(from?.latitude) && Number.isFinite(from?.longitude);
   if (!found?.chatOpen || !valid) return { ok: false as const };
-  const venue = await prisma.venue.findUnique({ where: { id: found.request.activity.venueId }, select: { latitude: true, longitude: true } });
+  const venue = await prisma.venue.findUnique({ where: { id: found.activity.venueId }, select: { latitude: true, longitude: true } });
   if (!venue || metersBetween(from, venue) > 100) return { ok: false as const };
-  await prisma.message.create({ data: { requestId, senderId: user.id, body: copy.safety.arrivedMessage(displayName(user.name)) } });
-  revalidatePath(`/chat/${requestId}`);
+  await prisma.message.create({ data: { activityId, senderId: user.id, body: copy.safety.arrivedMessage(displayName(user.name)) } });
+  revalidatePath(`/chat/${activityId}`);
   return { ok: true as const };
 }

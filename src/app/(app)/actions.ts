@@ -40,7 +40,7 @@ export async function searchVenues(query: string) {
   });
 }
 
-export async function shareActivity(input: { title: string; note: string; venueId: string; inMinutes: number }) {
+export async function shareActivity(input: { title: string; note: string; venueId: string; inMinutes: number; group: boolean }) {
   const user = await requireUser();
   if (!(await profileComplete(user.id))) redirect("/profile");
   if (!(await canUsePass(user.id))) redirect("/profile?status=paused");
@@ -55,7 +55,7 @@ export async function shareActivity(input: { title: string; note: string; venueI
   const startsAt = new Date(Date.now() + input.inMinutes * 60_000);
   if (inQuietHours(startsAt)) return { ok: false as const, quiet: true };
   const endsAt = new Date(startsAt.getTime() + ACTIVITY_MINUTES * 60_000);
-  const activity = await prisma.activity.create({ data: { userId: user.id, venueId, title, note, startsAt, endsAt } });
+  const activity = await prisma.activity.create({ data: { userId: user.id, venueId, title, note, startsAt, endsAt, capacity: input.group === true ? 3 : 1 } });
   revalidatePath("/");
   redirect(`/activity/${activity.id}`);
 }
@@ -65,7 +65,7 @@ export async function askToJoin(activityId: string, form: FormData) {
   if (!(await profileComplete(user.id))) redirect("/profile");
   if (!(await canUsePass(user.id))) redirect("/profile?status=paused");
   const activity = await visibleActivity(activityId, user.id);
-  if (activity && activity.userId !== user.id && !activity.requests.some((r) => r.status === "approved")) {
+  if (activity && activity.userId !== user.id && activity.requests.filter((r) => r.status === "approved").length < activity.capacity) {
     const note = String(form.get("note") ?? "").trim().slice(0, MAX_NOTE) || null;
     // Asking twice changes nothing, so a declined request cannot be re-sent.
     await prisma.joinRequest.createMany({
@@ -82,8 +82,8 @@ export async function answerRequest(activityId: string, requestId: string, answe
   const activity = await visibleActivity(activityId, user.id);
   const request = activity?.requests.find((r) => r.id === requestId);
   if (!activity || activity.userId !== user.id || request?.status !== "pending") return;
-  // The database allows one approval per activity; a second one is ignored.
-  if (answer === "approved" && activity.requests.some((r) => r.status === "approved")) return;
+  // An open table takes up to its capacity; approvals past that are ignored.
+  if (answer === "approved" && activity.requests.filter((r) => r.status === "approved").length >= activity.capacity) return;
   await prisma.joinRequest.updateMany({ where: { id: requestId, status: "pending" }, data: { status: answer } });
   revalidatePath(`/activity/${activityId}`);
 }

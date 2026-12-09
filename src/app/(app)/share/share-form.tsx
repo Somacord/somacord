@@ -20,6 +20,7 @@ export function ShareForm({ maxNote }: { maxNote: number }) {
   const [results, setResults] = useState<Venue[] | null>(null);
   const [venue, setVenue] = useState<Venue | null>(null);
   const [minutes, setMinutes] = useState(0);
+  const [group, setGroup] = useState(false);
   const [previewing, setPreviewing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
@@ -28,7 +29,7 @@ export function ShareForm({ maxNote }: { maxNote: number }) {
   const share = () =>
     start(async () => {
       // Success redirects to the new activity; only failures return here.
-      const result = await shareActivity({ title, note, venueId: venue!.id, inMinutes: minutes });
+      const result = await shareActivity({ title, note, venueId: venue!.id, inMinutes: minutes, group });
       if (result && !result.ok) setError(result.quiet ? copy.share.quietHours : copy.share.failed);
     });
 
@@ -40,6 +41,7 @@ export function ShareForm({ maxNote }: { maxNote: number }) {
           <p className="text-lg font-semibold">{title}</p>
           {note && <p className="break-words">{note}</p>}
           <p className="text-muted">{times.find((t) => t.minutes === minutes)?.label}</p>
+          <p className="text-muted">{group ? copy.share.group : copy.share.single}</p>
           <p className="text-muted">{[venue.name, venue.neighborhood].filter(Boolean).join(" · ")}</p>
         </div>
         {error && <p role="alert" className="text-error">{error}</p>}
@@ -77,6 +79,14 @@ export function ShareForm({ maxNote }: { maxNote: number }) {
           </button>
         ))}
       </div>
+
+      <fieldset className="flex flex-col gap-2">
+        <legend className="mb-2 font-semibold">{copy.share.sizeLabel}</legend>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" aria-pressed={!group} onClick={() => setGroup(false)} className={chip(!group)}>{copy.share.single}</button>
+          <button type="button" aria-pressed={group} onClick={() => setGroup(true)} className={chip(group)}>{copy.share.group}</button>
+        </div>
+      </fieldset>
 
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-2 font-semibold">{copy.share.timeLabel}</legend>

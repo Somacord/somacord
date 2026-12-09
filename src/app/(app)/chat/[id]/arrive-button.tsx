@@ -6,7 +6,7 @@ import { secondaryButton } from "@/components/ui";
 import { arriveAtVenue } from "../../people-actions";
 
 // Asked for only when tapped, never in the background.
-export function ArriveButton({ requestId }: { requestId: string }) {
+export function ArriveButton({ activityId }: { activityId: string }) {
   const [message, setMessage] = useState<string | null>(null);
   const [pending, start] = useTransition();
 
@@ -15,7 +15,7 @@ export function ArriveButton({ requestId }: { requestId: string }) {
     navigator.geolocation.getCurrentPosition(
       ({ coords }) =>
         start(async () => {
-          const result = await arriveAtVenue(requestId, { latitude: coords.latitude, longitude: coords.longitude });
+          const result = await arriveAtVenue(activityId, { latitude: coords.latitude, longitude: coords.longitude });
           setMessage(result.ok ? copy.safety.arrivedOk : copy.safety.arrivedFar);
         }),
       () => setMessage(copy.safety.arrivedDenied),
