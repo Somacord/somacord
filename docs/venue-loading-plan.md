@@ -1,6 +1,6 @@
 # Venue loading plan (Overture Maps Places)
 
-Status: **plan only, nothing is loaded and no loader script exists yet.** It follows `docs/safety-requirements.md` §1 and `CLAUDE.md` ("Public venues only, from Overture Maps").
+Status: **loaded 2026-12-08: 3,814 venues from release 2026-11-18.0.** `scripts/venues/export_venues.py` (run by the "Export venues" GitHub workflow) publishes `venues.json` to the `venue-data` branch; Claude upserts it through the Supabase tools. Settings are in `scripts/venues/venue-config.json`. It follows `docs/safety-requirements.md` §1 and `CLAUDE.md` ("Public venues only, from Overture Maps").
 
 **Owner approved (2026-12-03):** the category list below, confidence ≥ 0.8, and dropping places with no `operating_status`. The loader itself is a later slice and has not been started; do not load venues until the owner says to.
 
