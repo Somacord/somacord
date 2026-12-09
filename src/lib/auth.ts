@@ -40,5 +40,10 @@ export async function requireUser() {
     if (user?.id) await prisma.session.deleteMany({ where: { userId: user.id } });
     redirect("/sign-in");
   }
+  const row = await prisma.user.findUnique({ where: { id: user.id }, select: { suspendedAt: true } });
+  if (row?.suspendedAt) {
+    await prisma.session.deleteMany({ where: { userId: user.id } });
+    redirect("/sign-in?error=Suspended");
+  }
   return { id: user.id, email: user.email!, name: user.name ?? null };
 }
