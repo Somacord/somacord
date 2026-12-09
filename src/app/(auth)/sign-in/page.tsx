@@ -8,7 +8,7 @@ import { GoogleButton } from "./google-button";
 export default async function SignInPage({ searchParams }: PageProps<"/sign-in">) {
   const { error } = await searchParams;
   // Auth.js sends AccessDenied when the signIn callback refuses (not invited, or email not verified).
-  const message = error ? (error === "AccessDenied" ? copy.signIn.notInvited : copy.signIn.failed) : null;
+  const message = error ? (error === "AccessDenied" ? copy.signIn.notInvited : error === "Suspended" ? copy.signIn.suspended : copy.signIn.failed) : null;
 
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-between gap-10 px-4 pt-[max(3rem,env(safe-area-inset-top))] pb-[max(2rem,env(safe-area-inset-bottom))]">

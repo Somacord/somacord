@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/db";
 import { copy } from "@/lib/copy";
 import { formatApproxDistance } from "@/lib/distance";
+import { openSignup } from "@/lib/allowlist";
 
 // Server-only queries. Nothing returned here may include coordinates or email addresses.
 
@@ -66,7 +67,7 @@ export async function flaggedVenueIds(): Promise<string[]> {
 export async function visibleActivity(id: string, viewerId: string) {
   const [blocked, flagged] = await Promise.all([blockedIds(viewerId), flaggedVenueIds()]);
   const activity = await prisma.activity.findFirst({
-    where: { id, endsAt: { gt: new Date() }, userId: { notIn: blocked }, venueId: { notIn: flagged } },
+    where: { id, endsAt: { gt: new Date() }, userId: { notIn: blocked }, venueId: { notIn: flagged }, user: { suspendedAt: null } },
     include: {
       venue: { select: { name: true, neighborhood: true } },
       user: { select: { name: true, email: true, bio: true, image: true } },
@@ -80,7 +81,7 @@ export async function visibleActivity(id: string, viewerId: string) {
   if (!activity) return null;
   // Someone removed from the invite list disappears from view.
   const invited = await prisma.allowedEmail.findUnique({ where: { email: activity.user.email.toLowerCase() } });
-  return invited ? activity : null;
+  return openSignup() || invited ? activity : null;
 }
 
 export type Card = {
@@ -106,7 +107,7 @@ export async function nearbyCards(viewerId: string, from: Coords | null): Promis
       endsAt: { gt: new Date() },
       userId: { notIn: [viewerId, ...blocked] },
       venueId: { notIn: flagged },
-      user: { email: { in: allowed.map((a) => a.email), mode: "insensitive" } },
+      user: { suspendedAt: null, ...(openSignup() ? {} : { email: { in: allowed.map((a) => a.email), mode: "insensitive" as const } }) },
       requests: { none: { status: "approved" } },
     },
     include: { venue: true, user: { select: { name: true, image: true } } },

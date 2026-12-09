@@ -3,11 +3,11 @@ import { requireAdmin } from "@/lib/admin";
 import { prisma } from "@/lib/db";
 import { copy } from "@/lib/copy";
 import { card, secondaryButton } from "@/components/ui";
-import { closeReport, removeAccess } from "./actions";
+import { closeReport, removeAccess, restoreAccess } from "./actions";
 
 export default async function ReportsPage() {
   await requireAdmin();
-  const person = { select: { id: true, name: true, email: true } };
+  const person = { select: { id: true, name: true, email: true, suspendedAt: true } };
   const [reports, concerns] = await Promise.all([
     prisma.report.findMany({
       include: { reporter: person, reported: person },
@@ -33,6 +33,11 @@ export default async function ReportsPage() {
           <p className="text-sm">{copy.reports.about}: {r.reported.name} ({r.reported.email})</p>
           <p className="text-sm">{copy.reports.from}: {r.reporter.name} ({r.reporter.email})</p>
           {r.details && <p>{r.details}</p>}
+          {r.reported.suspendedAt && (
+            <form action={restoreAccess.bind(null, r.reportedId)}>
+              <button type="submit" className={secondaryButton}>{copy.reports.restore}</button>
+            </form>
+          )}
           <form action={removeAccess.bind(null, r.reportedId)}>
             <button type="submit" className={`${secondaryButton} text-error`}>{copy.reports.remove}</button>
           </form>

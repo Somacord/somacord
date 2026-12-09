@@ -6,6 +6,7 @@ import { MAX_MESSAGE, meetup } from "@/lib/people";
 import { ReportBlock } from "@/components/report-block";
 import { card, input, secondaryButton } from "@/components/ui";
 import { sendMessage } from "../../people-actions";
+import { ArriveButton } from "./arrive-button";
 import { Refresh } from "./refresh";
 
 const shell = "mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-4 py-8";
@@ -41,6 +42,7 @@ export default async function ChatPage({ params }: { params: Promise<{ id: strin
               </li>
             ))}
           </ul>
+          <ArriveButton requestId={id} />
           <form action={send}>
             <input type="hidden" name="body" value={copy.approval.quickMessage} />
             <button type="submit" className={secondaryButton}>{copy.approval.quickMessage}</button>
@@ -53,6 +55,10 @@ export default async function ChatPage({ params }: { params: Promise<{ id: strin
       ) : (
         <p>{copy.states.chatExpired}</p>
       )}
+      <div className="flex flex-col gap-1">
+        <a href="tel:911" className={`${secondaryButton} flex items-center justify-center`}>{copy.safety.sos}</a>
+        <p className="text-sm text-muted">{copy.safety.sosHelp}</p>
+      </div>
       <ReportBlock targetId={other.id} />
     </main>
   );

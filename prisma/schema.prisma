@@ -27,6 +27,7 @@ model User {
   image         String?
   bio              String?
   adultConfirmedAt DateTime? @map("adult_confirmed_at")
+  suspendedAt      DateTime? @map("suspended_at") // locked while a report is reviewed
   createdAt     DateTime  @default(now()) @map("created_at")
   updatedAt     DateTime  @updatedAt @map("updated_at")
 

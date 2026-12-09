@@ -22,3 +22,9 @@ export async function removeAccess(userId: string) {
   }
   revalidatePath("/reports");
 }
+
+export async function restoreAccess(userId: string) {
+  await requireAdmin();
+  await prisma.user.update({ where: { id: userId }, data: { suspendedAt: null } });
+  revalidatePath("/reports");
+}

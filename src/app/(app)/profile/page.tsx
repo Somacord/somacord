@@ -17,6 +17,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
       <p className="text-base text-muted">{user.email}</p>
       {!me.adultConfirmedAt && <p className="font-semibold">{copy.profile.finish}</p>}
       {status === "saved" && <p role="status" className="text-success">{copy.profile.saved}</p>}
+      {status === "paused" && <p role="alert" className="text-error">{copy.profile.paused}</p>}
       {status === "invalid" && <p role="alert" className="text-error">{copy.profile.invalid}</p>}
       <form action={saveProfile} className={`flex flex-col gap-3 ${card}`}>
         <Avatar name={me.name ?? "?"} image={me.image} />

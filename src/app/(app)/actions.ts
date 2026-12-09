@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
-import { profileComplete } from "@/lib/people";
+import { canUsePass, profileComplete } from "@/lib/people";
 import { copy } from "@/lib/copy";
 import {
   ACTIVITY_MINUTES,
@@ -43,6 +43,7 @@ export async function searchVenues(query: string) {
 export async function shareActivity(input: { title: string; note: string; venueId: string; inMinutes: number }) {
   const user = await requireUser();
   if (!(await profileComplete(user.id))) redirect("/profile");
+  if (!(await canUsePass(user.id))) redirect("/profile?status=paused");
   const title = String(input.title);
   const note = String(input.note ?? "").trim().slice(0, MAX_ACTIVITY_NOTE) || null;
   const venueId = String(input.venueId);
@@ -62,6 +63,7 @@ export async function shareActivity(input: { title: string; note: string; venueI
 export async function askToJoin(activityId: string, form: FormData) {
   const user = await requireUser();
   if (!(await profileComplete(user.id))) redirect("/profile");
+  if (!(await canUsePass(user.id))) redirect("/profile?status=paused");
   const activity = await visibleActivity(activityId, user.id);
   if (activity && activity.userId !== user.id && !activity.requests.some((r) => r.status === "approved")) {
     const note = String(form.get("note") ?? "").trim().slice(0, MAX_NOTE) || null;

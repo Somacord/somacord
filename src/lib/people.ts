@@ -45,3 +45,20 @@ export async function canActOn(userId: string, targetId: string): Promise<boolea
   ]);
   return Boolean(request || listing);
 }
+
+const NO_SHOW_LIMIT = 3;
+const WINDOW_MS = 30 * 24 * 60 * 60_000;
+
+/** Three different people reporting a no-show within 30 days pauses sharing and joining. */
+export async function canUsePass(userId: string): Promise<boolean> {
+  const rows = await prisma.feedback.findMany({
+    where: {
+      outcome: "no_show",
+      createdAt: { gt: new Date(Date.now() - WINDOW_MS) },
+      userId: { not: userId },
+      request: { OR: [{ requesterId: userId }, { activity: { userId } }] },
+    },
+    select: { userId: true },
+  });
+  return new Set(rows.map((r) => r.userId)).size < NO_SHOW_LIMIT;
+}

@@ -5,8 +5,9 @@ import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth";
 import { copy } from "@/lib/copy";
 import { prisma } from "@/lib/db";
-import { alertAdmins } from "@/lib/admin";
+import { alertAdmins, isAdmin } from "@/lib/admin";
 import { MAX_BIO, MAX_MESSAGE, canActOn, meetup } from "@/lib/people";
+import { displayName, metersBetween } from "@/lib/activities";
 
 export async function saveProfile(form: FormData) {
   const user = await requireUser();
@@ -43,6 +44,12 @@ export async function reportPerson(targetId: string, form: FormData) {
     const details = String(form.get("details") ?? "").trim().slice(0, 1000) || null;
     await prisma.report.create({ data: { reporterId: user.id, reportedId: targetId, reason, details } });
     await block(user.id, targetId);
+    // Serious reasons pause the account until an admin looks. Admins are never locked out.
+    const target = await prisma.user.findUnique({ where: { id: targetId }, select: { email: true } });
+    if (target && (reason === copy.safety.reasons[0] || reason === copy.safety.reasons[1]) && !(await isAdmin(target.email))) {
+      await prisma.user.update({ where: { id: targetId }, data: { suspendedAt: new Date() } });
+      await prisma.session.deleteMany({ where: { userId: targetId } });
+    }
     await alertAdmins();
   }
   redirect("/");
@@ -54,4 +61,17 @@ export async function answerCheckin(requestId: string, outcome: "safe" | "no_sho
   if (!found?.ended || !["safe", "no_show", "unsafe"].includes(outcome)) return;
   await prisma.feedback.createMany({ data: [{ requestId, userId: user.id, outcome }], skipDuplicates: true });
   revalidatePath(`/checkin/${requestId}`);
+}
+
+/** One-time check against the venue. The location is compared and thrown away; only a chat line is saved. */
+export async function arriveAtVenue(requestId: string, from: { latitude: number; longitude: number }) {
+  const user = await requireUser();
+  const found = await meetup(requestId, user.id);
+  const valid = Number.isFinite(from?.latitude) && Number.isFinite(from?.longitude);
+  if (!found?.chatOpen || !valid) return { ok: false as const };
+  const venue = await prisma.venue.findUnique({ where: { id: found.request.activity.venueId }, select: { latitude: true, longitude: true } });
+  if (!venue || metersBetween(from, venue) > 100) return { ok: false as const };
+  await prisma.message.create({ data: { requestId, senderId: user.id, body: copy.safety.arrivedMessage(displayName(user.name)) } });
+  revalidatePath(`/chat/${requestId}`);
+  return { ok: true as const };
 }
