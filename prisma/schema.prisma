@@ -28,6 +28,8 @@ model User {
   bio              String?
   adultConfirmedAt DateTime? @map("adult_confirmed_at")
   suspendedAt      DateTime? @map("suspended_at") // locked while a report is reviewed
+  isPassholder     Boolean   @default(false) @map("is_passholder") // set by the Stripe webhook later; nothing reads it yet
+  isIdVerified     Boolean   @default(false) @map("is_id_verified") // set by the Stripe Identity webhook later; nothing reads it yet
   createdAt     DateTime  @default(now()) @map("created_at")
   updatedAt     DateTime  @updatedAt @map("updated_at")
 

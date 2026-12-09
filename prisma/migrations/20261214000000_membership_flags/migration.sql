@@ -1,0 +1,4 @@
+BEGIN;
+ALTER TABLE "users" ADD COLUMN "is_passholder" BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE "users" ADD COLUMN "is_id_verified" BOOLEAN NOT NULL DEFAULT false;
+COMMIT;
