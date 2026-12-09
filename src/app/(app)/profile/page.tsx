@@ -20,6 +20,7 @@ export default async function ProfilePage() {
           {copy.signIn.signOut}
         </button>
       </form>
+      <p className="text-xs text-muted">{copy.profile.attribution}</p>
     </main>
   );
 }

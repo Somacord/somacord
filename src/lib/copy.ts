@@ -69,6 +69,7 @@ export const copy = {
   profile: {
     // NOT IN BLUEPRINT: placeholder
     title: "Profile",
+    attribution: "Place data from Overture Maps Foundation (overturemaps.org).",
   },
 
   distance: {
