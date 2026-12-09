@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { copy } from "@/lib/copy";
+import { card, input as field, pill as chip, primaryButton as primary } from "@/components/ui";
 import { searchVenues, shareActivity } from "../actions";
 
 type Venue = { id: string; name: string; neighborhood: string | null };
@@ -11,11 +12,6 @@ const times = [
   { minutes: 30, label: copy.share.in30 },
   { minutes: 60, label: copy.share.in60 },
 ];
-
-const field = "min-h-12 w-full rounded-xl border border-slate/40 bg-surface px-4";
-const primary = "min-h-14 w-full rounded-xl bg-blue-strong text-lg font-semibold text-white disabled:opacity-60";
-const chip = (on: boolean) =>
-  `min-h-11 rounded-xl border px-4 ${on ? "border-blue-strong bg-blue-strong text-white" : "border-slate/40 bg-surface"}`;
 
 export function ShareForm({ maxNote }: { maxNote: number }) {
   const [title, setTitle] = useState("");
@@ -40,7 +36,7 @@ export function ShareForm({ maxNote }: { maxNote: number }) {
     return (
       <div className="flex flex-col gap-4">
         <p className="text-muted">{copy.share.previewTitle}</p>
-        <div className="rounded-2xl bg-surface p-5">
+        <div className={card}>
           <p className="text-lg font-semibold">{title}</p>
           {note && <p className="break-words">{note}</p>}
           <p className="text-muted">{times.find((t) => t.minutes === minutes)?.label}</p>
@@ -55,11 +51,13 @@ export function ShareForm({ maxNote }: { maxNote: number }) {
 
   return (
     <div className="flex flex-col gap-6">
+      <p className="rounded-xl border border-l-4 border-border border-l-blue bg-surface px-4 py-3 text-sm text-muted">{copy.share.publicOnly}</p>
+
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-2 font-semibold">{copy.share.prompt}</legend>
-        <div className="flex flex-wrap gap-2">
+        <div className="grid grid-cols-2 gap-2">
           {copy.share.tags.map((tag) => (
-            <button key={tag} type="button" aria-pressed={title === tag} onClick={() => setTitle(tag)} className={chip(title === tag)}>{tag}</button>
+            <button key={tag} type="button" aria-pressed={title === tag} onClick={() => setTitle(tag)} className={`min-h-14 rounded-2xl border-2 px-3 text-left text-sm font-semibold ${title === tag ? "border-blue-strong bg-white" : "border-border bg-surface"}`}>{tag}</button>
           ))}
         </div>
         <label htmlFor="activity-note" className="mt-2 text-muted">{copy.share.noteLabel}</label>

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { copy } from "@/lib/copy";
+import { Avatar, Tag, card as cardStyle } from "@/components/ui";
 import type { Card } from "@/lib/activities";
 import { loadNearby } from "./actions";
 
@@ -26,7 +27,7 @@ export function NearbyList({ initial }: { initial: Card[] }) {
 
   if (cards.length === 0) {
     return (
-      <div className="rounded-2xl bg-surface p-5">
+      <div className={cardStyle}>
         <p className="text-lg font-semibold">{copy.nearby.emptyTitle}</p>
         <p className="mt-1 text-muted">{copy.nearby.emptyBody}</p>
       </div>
@@ -46,12 +47,21 @@ export function NearbyList({ initial }: { initial: Card[] }) {
       <ul className="flex flex-col gap-3">
         {cards.map((card) => (
           <li key={card.id}>
-            <Link href={`/activity/${card.id}`} className="block rounded-2xl bg-surface p-5">
-              <p className="text-lg font-semibold">{card.title}</p>
-              <p className="text-muted">{card.who} · {card.time}</p>
-              <p className="text-muted">{card.place}</p>
-              {card.distance && <p className="text-muted">{card.distance}</p>}
-              <p className="mt-2 font-semibold text-blue-strong">{copy.nearby.cardAction}</p>
+            <Link href={`/activity/${card.id}`} className={`block ${cardStyle}`}>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <Tag>{card.title}</Tag>
+                <span className="text-sm font-semibold">{card.time}</span>
+              </div>
+              <h2 className="mt-3 text-lg font-bold">{card.venue}</h2>
+              <p className="text-sm text-muted">{[card.neighborhood, card.distance].filter(Boolean).join(" · ")}</p>
+              {card.note && <p className="mt-3 break-words rounded-xl bg-cream px-3 py-2 text-sm">{card.note}</p>}
+              <div className="mt-3 flex items-center justify-between gap-3 border-t border-border pt-3">
+                <span className="flex items-center gap-2 text-sm font-semibold">
+                  <Avatar name={card.who} />
+                  {card.who}
+                </span>
+                <span className="rounded-full bg-blue-strong px-4 py-2 text-sm font-semibold text-white">{copy.nearby.cardAction}</span>
+              </div>
             </Link>
           </li>
         ))}

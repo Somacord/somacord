@@ -3,6 +3,7 @@ import { requireUser } from "@/lib/auth";
 import { blockedIds, formatTime } from "@/lib/activities";
 import { prisma } from "@/lib/db";
 import { copy } from "@/lib/copy";
+import { card } from "@/components/ui";
 
 // Until chat is built, this lists current activities so people can find requests and answers.
 export default async function MessagesPage() {
@@ -29,7 +30,7 @@ export default async function MessagesPage() {
         <section key={section.title} className="flex flex-col gap-3">
           <h2 className="text-xl font-semibold">{section.title}</h2>
           {section.rows.map((a) => (
-            <Link key={a.id} href={`/activity/${a.id}`} className="rounded-2xl bg-surface p-5">
+            <Link key={a.id} href={`/activity/${a.id}`} className={card}>
               <p className="font-semibold">{a.title}</p>
               <p className="text-muted">{formatTime(a.startsAt)}</p>
             </Link>

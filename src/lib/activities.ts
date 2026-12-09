@@ -34,6 +34,12 @@ export function inQuietHours(date: Date): boolean {
   return hour >= 23 || hour < 6;
 }
 
+/** "Tue 7:00 PM – 8:00 PM" */
+export function formatWindow(startsAt: Date, endsAt: Date): string {
+  const end = new Intl.DateTimeFormat("en-US", { timeZone: "America/Denver", hour: "numeric", minute: "2-digit" });
+  return `${formatTime(startsAt)} – ${end.format(endsAt)}`;
+}
+
 export function metersBetween(a: Coords, b: Coords): number {
   const rad = (d: number) => (d * Math.PI) / 180;
   const h =
@@ -77,7 +83,16 @@ export async function visibleActivity(id: string, viewerId: string) {
   return invited ? activity : null;
 }
 
-export type Card = { id: string; title: string; who: string; place: string; time: string; distance: string | null };
+export type Card = {
+  id: string;
+  title: string;
+  note: string | null;
+  who: string;
+  venue: string;
+  neighborhood: string | null;
+  time: string;
+  distance: string | null;
+};
 
 export async function nearbyCards(viewerId: string, from: Coords | null): Promise<Card[]> {
   const [blocked, flagged, allowed] = await Promise.all([
@@ -103,9 +118,11 @@ export async function nearbyCards(viewerId: string, from: Coords | null): Promis
     .map(({ row, meters }) => ({
       id: row.id,
       title: row.title,
+      note: row.note,
       who: displayName(row.user.name),
-      place: [row.venue.name, row.venue.neighborhood].filter(Boolean).join(" · "),
-      time: formatTime(row.startsAt),
+      venue: row.venue.name,
+      neighborhood: row.venue.neighborhood,
+      time: formatWindow(row.startsAt, row.endsAt),
       distance: meters === null ? null : formatApproxDistance(meters),
     }));
 }

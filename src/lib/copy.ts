@@ -11,6 +11,10 @@ export const copy = {
     promise: "Do what you were going to do. Find someone to do it with.", // §1
   },
 
+  header: {
+    earlyTest: "Early test", // NOT IN BLUEPRINT
+  },
+
   nav: {
     // §4 (recommended, to be validated with customers)
     nearby: "Nearby",
@@ -40,6 +44,7 @@ export const copy = {
     // NOT IN BLUEPRINT: below
     tags: ["Quick bite", "Coffee or cowork", "Dog walk", "Gym session"],
     noteLabel: "Add a short note (optional)",
+    publicOnly: "Public places only. Your live location isn't shown. Activities last one hour.",
     quietHours: "Activities can't start between 11 PM and 6 AM. Pick another time.",
     venueSearch: "Search places",
     find: "Find",

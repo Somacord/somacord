@@ -1,11 +1,11 @@
 import { requireUser } from "@/lib/auth";
-import { MAX_NOTE, displayName, formatTime, visibleActivity } from "@/lib/activities";
+import { MAX_NOTE, displayName, formatTime, formatWindow, visibleActivity } from "@/lib/activities";
 import { copy } from "@/lib/copy";
 import { answerRequest, askToJoin } from "../../actions";
+import { Avatar, Tag, card, input, primaryButton as primary, secondaryButton } from "@/components/ui";
 import { TellFriend } from "./tell-friend";
 
 const shell = "mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-4 py-8";
-const primary = "min-h-14 w-full rounded-xl bg-blue-strong text-lg font-semibold text-white";
 
 export default async function ActivityPage({ params }: { params: Promise<{ id: string }> }) {
   const user = await requireUser();
@@ -26,11 +26,17 @@ export default async function ActivityPage({ params }: { params: Promise<{ id: s
 
   return (
     <main className={shell}>
-      <h1 className="text-3xl font-bold">{activity.title}</h1>
-      <p className="text-muted">{mine ? copy.activity.yours : displayName(activity.user.name)} · {formatTime(activity.startsAt)}</p>
-      {activity.note && <p className="break-words">{activity.note}</p>}
-      <p>{place}</p>
-      <p className="text-muted">{copy.activity.publicPlace}</p>
+      <div className={`flex flex-col gap-3 ${card}`}>
+        <div><Tag>{copy.activity.publicPlace}</Tag></div>
+        <h1 className="text-2xl font-bold">{activity.title}</h1>
+        <p className="font-semibold">{formatWindow(activity.startsAt, activity.endsAt)}</p>
+        <p className="text-muted">{place}</p>
+        {activity.note && <p className="break-words rounded-xl bg-cream px-3 py-2">{activity.note}</p>}
+        <p className="flex items-center gap-2 border-t border-border pt-3 font-semibold">
+          <Avatar name={displayName(activity.user.name)} />
+          {mine ? copy.activity.yours : displayName(activity.user.name)}
+        </p>
+      </div>
       {meeting && (
         <TellFriend text={copy.activity.shareText({ title: activity.title, place, time: formatTime(activity.startsAt), who: meeting })} />
       )}
@@ -40,7 +46,7 @@ export default async function ActivityPage({ params }: { params: Promise<{ id: s
           <h2 className="text-xl font-semibold">{copy.activity.requests}</h2>
           {activity.requests.length === 0 && <p className="text-muted">{copy.activity.noRequests}</p>}
           {activity.requests.map((r) => (
-            <div key={r.id} className="rounded-2xl bg-surface p-5">
+            <div key={r.id} className={card}>
               <p className="font-semibold">{displayName(r.requester.name)}</p>
               {r.note && <p className="break-words text-muted">{r.note}</p>}
               {r.status === "pending" && !filled ? (
@@ -49,7 +55,7 @@ export default async function ActivityPage({ params }: { params: Promise<{ id: s
                     <button type="submit" className={primary}>{copy.activity.approve}</button>
                   </form>
                   <form action={answerRequest.bind(null, activity.id, r.id, "declined")} className="flex-1">
-                    <button type="submit" className="min-h-14 w-full rounded-xl border border-slate/40 font-semibold">{copy.activity.decline}</button>
+                    <button type="submit" className={secondaryButton}>{copy.activity.decline}</button>
                   </form>
                 </div>
               ) : (
@@ -67,7 +73,7 @@ export default async function ActivityPage({ params }: { params: Promise<{ id: s
       ) : (
         <form action={askToJoin.bind(null, activity.id)} className="flex flex-col gap-3">
           <label htmlFor="note" className="font-semibold">{copy.activity.notePrompt}</label>
-          <input id="note" name="note" maxLength={MAX_NOTE} className="min-h-12 rounded-xl border border-slate/40 bg-surface px-4" />
+          <input id="note" name="note" maxLength={MAX_NOTE} className={input} />
           <p className="text-muted">{copy.activity.helper}</p>
           <button type="submit" className={primary}>{copy.activity.primaryAction}</button>
         </form>
