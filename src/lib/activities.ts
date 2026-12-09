@@ -69,11 +69,11 @@ export async function visibleActivity(id: string, viewerId: string) {
     where: { id, endsAt: { gt: new Date() }, userId: { notIn: blocked }, venueId: { notIn: flagged } },
     include: {
       venue: { select: { name: true, neighborhood: true } },
-      user: { select: { name: true, email: true } },
+      user: { select: { name: true, email: true, bio: true, image: true } },
       requests: {
         where: { requesterId: { notIn: blocked } },
         orderBy: { createdAt: "asc" },
-        include: { requester: { select: { name: true } } },
+        include: { requester: { select: { name: true, bio: true, image: true } } },
       },
     },
   });
@@ -88,6 +88,7 @@ export type Card = {
   title: string;
   note: string | null;
   who: string;
+  photo: string | null;
   venue: string;
   neighborhood: string | null;
   time: string;
@@ -108,7 +109,7 @@ export async function nearbyCards(viewerId: string, from: Coords | null): Promis
       user: { email: { in: allowed.map((a) => a.email), mode: "insensitive" } },
       requests: { none: { status: "approved" } },
     },
-    include: { venue: true, user: { select: { name: true } } },
+    include: { venue: true, user: { select: { name: true, image: true } } },
     orderBy: { startsAt: "asc" },
     take: 100,
   });
@@ -120,6 +121,7 @@ export async function nearbyCards(viewerId: string, from: Coords | null): Promis
       title: row.title,
       note: row.note,
       who: displayName(row.user.name),
+      photo: row.user.image,
       venue: row.venue.name,
       neighborhood: row.venue.neighborhood,
       time: formatWindow(row.startsAt, row.endsAt),

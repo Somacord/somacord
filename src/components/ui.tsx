@@ -13,10 +13,15 @@ export function Tag({ children }: { children: React.ReactNode }) {
   return <span className="inline-block rounded-full bg-invite-bg px-3 py-1 text-xs font-bold text-navy">{children}</span>;
 }
 
-/** Initials stand in until profile photos exist. */
-export function Avatar({ name }: { name: string }) {
+/** Account photo when there is one, otherwise an initial. */
+export function Avatar({ name, image }: { name: string; image?: string | null }) {
+  const shape = "size-10 shrink-0 rounded-full";
+  if (image) {
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img src={image} alt="" referrerPolicy="no-referrer" className={`${shape} object-cover`} />;
+  }
   return (
-    <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-full bg-cream text-sm font-bold">
+    <span aria-hidden="true" className={`${shape} flex items-center justify-center bg-cream text-sm font-bold`}>
       {name.slice(0, 1).toUpperCase()}
     </span>
   );
