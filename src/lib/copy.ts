@@ -11,6 +11,10 @@ export const copy = {
     promise: "Do what you were going to do. Find someone to do it with.", // §1
   },
 
+  header: {
+    earlyTest: "Early test", // NOT IN BLUEPRINT
+  },
+
   nav: {
     // §4 (recommended, to be validated with customers)
     nearby: "Nearby",
@@ -37,13 +41,29 @@ export const copy = {
     timeLabel: "When?",
     primaryAction: "Share activity",
     confirmation: "You're visible nearby.",
-    comingSoon: "Sharing is coming soon.", // NOT IN BLUEPRINT: placeholder until the Share slice
+    // NOT IN BLUEPRINT: below
+    tags: ["Quick bite", "Coffee or cowork", "Dog walk", "Gym session"],
+    noteLabel: "Add a short note (optional)",
+    publicOnly: "Public places only. Your live location isn't shown. Activities last one hour.",
+    quietHours: "Activities can't start between 11 PM and 6 AM. Pick another time.",
+    venueSearch: "Search places",
+    find: "Find",
+    now: "Now",
+    in30: "In 30 minutes",
+    in60: "In 1 hour",
+    preview: "Preview",
+    previewTitle: "What nearby people will see",
+    edit: "Make changes",
+    failed: "That didn't work. Check each field and try again.",
   },
 
   messages: {
     // NOT IN BLUEPRINT: placeholders
     title: "Messages",
     empty: "Chats open after someone approves a request.",
+    yours: "Your activities",
+    asked: "Activities you asked to join",
+    chatSoon: "Chat is coming soon.",
   },
 
   profile: {
@@ -60,6 +80,23 @@ export const copy = {
   },
 
   activity: {
+    // NOT IN BLUEPRINT
+    useLocation: "Show distances",
+    tellFriend: "Tell a friend",
+    copied: "Details copied. Paste them into a message.",
+    shareFailed: "Sharing didn't work. Send the details to your friend yourself.",
+    shareText: (d: { title: string; place: string; time: string; who: string }) =>
+      `I'm meeting ${d.who} through Somacord: ${d.title} at ${d.place}, ${d.time}.`,
+    yours: "Your activity",
+    requests: "Requests to join",
+    noRequests: "No requests yet.",
+    approve: "Approve",
+    decline: "Decline",
+    someone: "A member",
+    pending: "Waiting",
+    declined: "Declined",
+    publicPlace: "Public place",
+    today: "Today",
     // §5C
     primaryAction: "Ask to join",
     notePrompt: "Add a note (optional)",

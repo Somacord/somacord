@@ -34,6 +34,10 @@
   --color-foreground: var(--color-navy);
   --color-muted: var(--color-slate);
 
+  --color-border: #e2e8f0;
+  --color-invite-bg: #ffefec; /* light coral wash for activity tags */
+  --shadow-card: 0 4px 16px rgb(23 43 77 / 0.06);
+
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
