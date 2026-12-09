@@ -35,6 +35,9 @@ model User {
   reportsMade     Report[] @relation("Reporter")
   reportsReceived Report[] @relation("Reported")
 
+  activities   Activity[]
+  joinRequests JoinRequest[]
+
   @@map("users")
 }
 
@@ -126,4 +129,57 @@ model VenueFlag {
   createdAt DateTime @default(now()) @map("created_at")
 
   @@map("venue_flags")
+}
+
+// Approved public places, loaded from Overture Maps (docs/venue-loading-plan.md). id is the Overture place id.
+// Latitude and longitude are the VENUE's, used server-side only. They are never sent to the client.
+model Venue {
+  id           String   @id
+  name         String
+  category     String
+  neighborhood String?
+  latitude     Float
+  longitude    Float
+  release      String   // Overture release the row came from
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  activities Activity[]
+
+  @@index([name])
+  @@map("venues")
+}
+
+model Activity {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  venueId   String   @map("venue_id")
+  title     String
+  startsAt  DateTime @map("starts_at")
+  endsAt    DateTime @map("ends_at")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user     User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  venue    Venue         @relation(fields: [venueId], references: [id], onDelete: Restrict)
+  requests JoinRequest[]
+
+  @@index([endsAt])
+  @@index([userId])
+  @@map("activities")
+}
+
+// 1-on-1 only for now: a partial unique index in the migration allows one approved request per activity.
+model JoinRequest {
+  id          String   @id @default(cuid())
+  activityId  String   @map("activity_id")
+  requesterId String   @map("requester_id")
+  note        String?
+  status      String   @default("pending") // pending | approved | declined (CHECK in migration)
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  activity  Activity @relation(fields: [activityId], references: [id], onDelete: Cascade)
+  requester User     @relation(fields: [requesterId], references: [id], onDelete: Cascade)
+
+  @@unique([activityId, requesterId])
+  @@index([requesterId])
+  @@map("join_requests")
 }

@@ -37,13 +37,26 @@ export const copy = {
     timeLabel: "When?",
     primaryAction: "Share activity",
     confirmation: "You're visible nearby.",
-    comingSoon: "Sharing is coming soon.", // NOT IN BLUEPRINT: placeholder until the Share slice
+    // NOT IN BLUEPRINT: below
+    suggestions: ["Getting coffee", "Grabbing lunch", "Walking the dog", "Studying", "Going to the gym"],
+    venueSearch: "Search places",
+    find: "Find",
+    now: "Now",
+    in30: "In 30 minutes",
+    in60: "In 1 hour",
+    preview: "Preview",
+    previewTitle: "What nearby people will see",
+    edit: "Make changes",
+    failed: "That didn't work. Check each field and try again.",
   },
 
   messages: {
     // NOT IN BLUEPRINT: placeholders
     title: "Messages",
     empty: "Chats open after someone approves a request.",
+    yours: "Your activities",
+    asked: "Activities you asked to join",
+    chatSoon: "Chat is coming soon.",
   },
 
   profile: {
@@ -60,6 +73,18 @@ export const copy = {
   },
 
   activity: {
+    // NOT IN BLUEPRINT
+    useLocation: "Show distances",
+    yours: "Your activity",
+    requests: "Requests to join",
+    noRequests: "No requests yet.",
+    approve: "Approve",
+    decline: "Decline",
+    someone: "A member",
+    pending: "Waiting",
+    declined: "Declined",
+    publicPlace: "Public place",
+    today: "Today",
     // §5C
     primaryAction: "Ask to join",
     notePrompt: "Add a note (optional)",

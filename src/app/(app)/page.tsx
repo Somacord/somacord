@@ -1,15 +1,16 @@
+import { requireUser } from "@/lib/auth";
+import { nearbyCards } from "@/lib/activities";
 import { copy } from "@/lib/copy";
+import { NearbyList } from "./nearby-list";
 
-// Placeholder home. The real Nearby list is built in the first vertical slice.
-export default function HomePage() {
+export default async function HomePage() {
+  const user = await requireUser();
+  const cards = await nearbyCards(user.id, null);
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-4 py-8">
-      <h1 className="text-3xl font-bold text-foreground">{copy.nearby.heading}</h1>
-      <p className="text-base text-muted">{copy.nearby.supporting}</p>
-      <div className="rounded-2xl bg-surface p-5">
-        <p className="text-lg font-semibold text-foreground">{copy.nearby.emptyTitle}</p>
-        <p className="mt-1 text-base text-muted">{copy.nearby.emptyBody}</p>
-      </div>
+      <h1 className="text-3xl font-bold">{copy.nearby.heading}</h1>
+      <p className="text-muted">{copy.nearby.supporting}</p>
+      <NearbyList initial={cards} />
     </main>
   );
 }
