@@ -38,7 +38,9 @@ export const copy = {
     primaryAction: "Share activity",
     confirmation: "You're visible nearby.",
     // NOT IN BLUEPRINT: below
-    suggestions: ["Getting coffee", "Grabbing lunch", "Walking the dog", "Studying", "Going to the gym"],
+    tags: ["Quick bite", "Coffee or cowork", "Dog walk", "Gym session"],
+    noteLabel: "Add a short note (optional)",
+    quietHours: "Activities can't start between 11 PM and 6 AM. Pick another time.",
     venueSearch: "Search places",
     find: "Find",
     now: "Now",
@@ -75,6 +77,11 @@ export const copy = {
   activity: {
     // NOT IN BLUEPRINT
     useLocation: "Show distances",
+    tellFriend: "Tell a friend",
+    copied: "Details copied. Paste them into a message.",
+    shareFailed: "Sharing didn't work. Send the details to your friend yourself.",
+    shareText: (d: { title: string; place: string; time: string; who: string }) =>
+      `I'm meeting ${d.who} through Somacord: ${d.title} at ${d.place}, ${d.time}.`,
     yours: "Your activity",
     requests: "Requests to join",
     noRequests: "No requests yet.",

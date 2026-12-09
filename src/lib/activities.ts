@@ -6,7 +6,7 @@ import { formatApproxDistance } from "@/lib/distance";
 
 /** Provisional (blueprint §11 is undecided): an activity lasts one hour from its start. */
 export const ACTIVITY_MINUTES = 60;
-export const MAX_TITLE = 60;
+export const MAX_ACTIVITY_NOTE = 80;
 export const MAX_NOTE = 140;
 
 export type Coords = { latitude: number; longitude: number };
@@ -24,6 +24,14 @@ export function formatTime(date: Date): string {
     hour: "numeric",
     minute: "2-digit",
   }).format(date);
+}
+
+/** No activity may start from 11 PM up to 6 AM, Mountain Time. */
+export function inQuietHours(date: Date): boolean {
+  const hour = Number(
+    new Intl.DateTimeFormat("en-US", { timeZone: "America/Denver", hour: "numeric", hourCycle: "h23" }).format(date),
+  );
+  return hour >= 23 || hour < 6;
 }
 
 export function metersBetween(a: Coords, b: Coords): number {

@@ -18,6 +18,7 @@ CREATE TABLE "activities" (
     "user_id" TEXT NOT NULL,
     "venue_id" TEXT NOT NULL,
     "title" TEXT NOT NULL,
+    "note" TEXT,
     "starts_at" TIMESTAMP(3) NOT NULL,
     "ends_at" TIMESTAMP(3) NOT NULL,
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,

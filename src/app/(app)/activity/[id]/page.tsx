@@ -2,6 +2,7 @@ import { requireUser } from "@/lib/auth";
 import { MAX_NOTE, displayName, formatTime, visibleActivity } from "@/lib/activities";
 import { copy } from "@/lib/copy";
 import { answerRequest, askToJoin } from "../../actions";
+import { TellFriend } from "./tell-friend";
 
 const shell = "mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-4 py-8";
 const primary = "min-h-14 w-full rounded-xl bg-blue-strong text-lg font-semibold text-white";
@@ -16,15 +17,23 @@ export default async function ActivityPage({ params }: { params: Promise<{ id: s
 
   const mine = activity.userId === user.id;
   const request = activity.requests.find((r) => r.requesterId === user.id);
-  const filled = activity.requests.some((r) => r.status === "approved");
+  const approved = activity.requests.find((r) => r.status === "approved");
+  const filled = Boolean(approved);
+  const place = [activity.venue.name, activity.venue.neighborhood].filter(Boolean).join(" · ");
+  // Offered only to the two people meeting, once approved.
+  const meeting = mine ? approved && displayName(approved.requester.name) : request?.status === "approved" && displayName(activity.user.name);
   const status = { pending: copy.activity.pending, approved: copy.approval.approved, declined: copy.activity.declined };
 
   return (
     <main className={shell}>
       <h1 className="text-3xl font-bold">{activity.title}</h1>
       <p className="text-muted">{mine ? copy.activity.yours : displayName(activity.user.name)} · {formatTime(activity.startsAt)}</p>
-      <p>{[activity.venue.name, activity.venue.neighborhood].filter(Boolean).join(" · ")}</p>
+      {activity.note && <p className="break-words">{activity.note}</p>}
+      <p>{place}</p>
       <p className="text-muted">{copy.activity.publicPlace}</p>
+      {meeting && (
+        <TellFriend text={copy.activity.shareText({ title: activity.title, place, time: formatTime(activity.startsAt), who: meeting })} />
+      )}
 
       {mine ? (
         <section className="flex flex-col gap-3">

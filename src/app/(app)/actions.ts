@@ -4,11 +4,13 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { copy } from "@/lib/copy";
 import {
   ACTIVITY_MINUTES,
   MAX_NOTE,
-  MAX_TITLE,
+  MAX_ACTIVITY_NOTE,
   flaggedVenueIds,
+  inQuietHours,
   nearbyCards,
   visibleActivity,
   type Coords,
@@ -37,17 +39,20 @@ export async function searchVenues(query: string) {
   });
 }
 
-export async function shareActivity(input: { title: string; venueId: string; inMinutes: number }) {
+export async function shareActivity(input: { title: string; note: string; venueId: string; inMinutes: number }) {
   const user = await requireUser();
-  const title = String(input.title).trim();
+  const title = String(input.title);
+  const note = String(input.note ?? "").trim().slice(0, MAX_ACTIVITY_NOTE) || null;
   const venueId = String(input.venueId);
-  if (!title || title.length > MAX_TITLE || ![0, 30, 60].includes(input.inMinutes)) return { ok: false as const };
+  const tags: readonly string[] = copy.share.tags;
+  if (!tags.includes(title) || ![0, 30, 60].includes(input.inMinutes)) return { ok: false as const, quiet: false };
   const venue = await prisma.venue.findUnique({ where: { id: venueId }, select: { id: true } });
-  if (!venue || (await flaggedVenueIds()).includes(venueId)) return { ok: false as const };
+  if (!venue || (await flaggedVenueIds()).includes(venueId)) return { ok: false as const, quiet: false };
 
   const startsAt = new Date(Date.now() + input.inMinutes * 60_000);
+  if (inQuietHours(startsAt)) return { ok: false as const, quiet: true };
   const endsAt = new Date(startsAt.getTime() + ACTIVITY_MINUTES * 60_000);
-  const activity = await prisma.activity.create({ data: { userId: user.id, venueId, title, startsAt, endsAt } });
+  const activity = await prisma.activity.create({ data: { userId: user.id, venueId, title, note, startsAt, endsAt } });
   revalidatePath("/");
   redirect(`/activity/${activity.id}`);
 }
