@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth";
 import { copy } from "@/lib/copy";
 import { prisma } from "@/lib/db";
+import { alertAdmins } from "@/lib/admin";
 import { MAX_BIO, MAX_MESSAGE, canActOn, meetup } from "@/lib/people";
 
 export async function saveProfile(form: FormData) {
@@ -42,6 +43,7 @@ export async function reportPerson(targetId: string, form: FormData) {
     const details = String(form.get("details") ?? "").trim().slice(0, 1000) || null;
     await prisma.report.create({ data: { reporterId: user.id, reportedId: targetId, reason, details } });
     await block(user.id, targetId);
+    await alertAdmins();
   }
   redirect("/");
 }

@@ -12,6 +12,7 @@ datasource db {
 model AllowedEmail {
   email     String   @id
   note      String?
+  isAdmin   Boolean  @default(false) @map("is_admin") // may review reports
   createdAt DateTime @default(now()) @map("created_at")
 
   @@map("allowed_emails")

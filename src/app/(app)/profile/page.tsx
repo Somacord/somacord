@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { isAdmin } from "@/lib/admin";
 import { requireUser, signOut } from "@/lib/auth";
 import { copy } from "@/lib/copy";
 import { prisma } from "@/lib/db";
@@ -45,6 +47,13 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
           {copy.signIn.signOut}
         </button>
       </form>
+      {(await isAdmin(user.email)) && (
+        <Link href="/reports" className="py-2 text-center font-semibold text-blue-strong">{copy.reports.title}</Link>
+      )}
+      <p className="flex justify-center gap-6 text-sm font-semibold text-blue-strong">
+          <Link href="/rules" className="py-2">{copy.legal.rulesTitle}</Link>
+          <Link href="/privacy" className="py-2">{copy.legal.privacyTitle}</Link>
+        </p>
       <p className="text-xs text-muted">{copy.profile.attribution}</p>
     </main>
   );

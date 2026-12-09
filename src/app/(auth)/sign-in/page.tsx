@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { copy } from "@/lib/copy";
 import { emailSignInEnabled } from "@/lib/auth";
 import { input, secondaryButton } from "@/components/ui";
@@ -34,6 +35,10 @@ export default async function SignInPage({ searchParams }: PageProps<"/sign-in">
           </form>
         )}
         <p className="text-center text-sm text-muted">{copy.signIn.helper}</p>
+        <p className="flex justify-center gap-6 text-sm font-semibold text-blue-strong">
+          <Link href="/rules" className="py-2">{copy.legal.rulesTitle}</Link>
+          <Link href="/privacy" className="py-2">{copy.legal.privacyTitle}</Link>
+        </p>
       </div>
     </main>
   );
